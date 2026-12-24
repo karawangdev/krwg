@@ -20,8 +20,8 @@ const tapDir = fs.existsSync(ciTapDir) ? ciTapDir : localTapDir;
 let packages: Pkg[] = [];
 
 if (fs.existsSync(tapDir)) {
-  const files = fs.readdirSync(tapDir).filter((f) => f.endsWith('.pkg')).sort();
-  packages = files.map((file) => {
+  const files = fs.readdirSync(tapDir).filter((f: string) => f.endsWith('.pkg')).sort();
+  packages = files.map((file: string) => {
     const raw = fs.readFileSync(path.join(tapDir, file), 'utf-8');
     const kv: Record<string, string> = {};
     for (const line of raw.split('\n')) {
