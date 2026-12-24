@@ -28,7 +28,7 @@ Usage:
   krwg doctor                     Check both wangc & karac toolchains
   krwg --version                  Show installed wangc & karac versions
 
-Kara-only commands: sim, graph, emit-ino
+Kara-only commands: sim, graph, emit-ino, emit-st
 Wang-only commands: run, test, cache, lsp
 Shared commands   : check, fmt, outline, emit-c, build, init, doctor
 EOF
@@ -67,7 +67,7 @@ fi
 
 # Kara-only subcommands
 case "$cmd" in
-    sim|graph|emit-ino)
+    sim|graph|emit-ino|emit-st)
         [ -n "$KARAC" ] || { echo "error: karac not found" >&2; exit 1; }
         exec "$KARAC" "$@"
         ;;
