@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Kara (.kr) — DSL Otomasi Industri, Pertanian & Edge AI | KarawangDev';
+const description =
+  'Kara (.kr, karac) adalah bahasa deklaratif untuk otomasi industri, pertanian, dan edge AI. Kompilasi ke C99, Arduino/ESP32 (.ino), kara_rules.h, dan IEC 61131-3 PLC Structured Text; dijalankan lewat krwg/kw.';
+
+const iotCmd =
+  'kw init --iot greenhouse\nkw build greenhouse.kr -o gh\nkw sim greenhouse.kr';
+const emitCmd =
+  'kw emit-ino greenhouse.kr\nkw emit-st greenhouse.kr\n./gh 20 0.92 --json --loop 5 | kw run examples/e2e_telemetry.wg';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Kara (.kr) — KarawangDev DSL',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Linux, macOS, Arduino/ESP32, IEC 61131-3 PLC',
+  url: 'https://krwg.karawangdev.com/kara',
+  downloadUrl: 'https://github.com/karawangdev/kara',
+  description:
+    'Declarative DSL for industrial automation, agriculture and edge AI; compiles to C99, Arduino/ESP32, kara_rules.h and IEC 61131-3 Structured Text.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
+};
+---
+
+<BaseLayout title={title} description={description} path="/kara" structuredData={schema}>
+  <section class="hero">
+    <div class="hero-inner" style="grid-template-columns:1fr">
+      <div>
+        <span class="kicker">KarawangDev · .kr · karac</span>
+        <h1>Kara — DSL deklaratif untuk <span style="color:var(--emerald)">industri, pertanian &amp; edge AI</span>.</h1>
+        <p class="lead">
+          Aturan dibaca seperti konfigurasi, namun dikompilasi menjadi kode native yang ringan,
+          tanpa runtime berat. Kara menangani sensor, aktuator, irigasi, rumah kaca, dan PLC;
+          telemetrinya dapat disalurkan ke monitor Wang di sisi host.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/#install">Pasang krwg</a>
+          <a class="btn" href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">GitHub Kara</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="section-title">Kompilasi ke target perangkat nyata</h2>
+    <p class="section-sub">Satu sumber <code>.kr</code>, banyak keluaran: dari biner C99 untuk host sampai firmware mikrokontroler dan standar PLC industri.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>C99 &amp; kara_rules.h</h3>
+        <p>Kode C99 native dan header aturan drop-in untuk integrasi langsung di proyek C/C++.</p>
+      </div>
+      <div class="card">
+        <h3>Arduino / ESP32</h3>
+        <p>Emit sketch <code>.ino</code> untuk mikrokontroler dan gateway edge di lapangan.</p>
+      </div>
+      <div class="card">
+        <h3>IEC 61131-3 ST</h3>
+        <p>Structured Text untuk PLC melalui perintah <code>emit-st</code>, selaras otomasi pabrik.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="section-title">Perintah &amp; alur kerja</h2>
+    <p class="section-sub">Perintah khusus Kara — <code>sim</code>, <code>graph</code>, <code>emit-ino</code>, <code>emit-st</code> — diteruskan oleh <code>krwg</code> ke <code>karac</code>.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Buat, bangun, simulasi</h3>
+        <pre><code>{iotCmd}</code></pre>
+      </div>
+      <div class="card">
+        <h3>Emit target &amp; telemetri ke Wang</h3>
+        <pre><code>{emitCmd}</code></pre>
+      </div>
+    </div>
+    <p class="note">Template siap pakai: <code>irigasi</code>, <code>greenhouse</code>, dan <code>plc-factory</code>. Baris terakhir menyalurkan JSON telemetri dari aturan Kara ke monitor CLI Wang.</p>
+  </section>
+
+  <section class="container">
+    <div class="card">
+      <h3>Jelajahi lebih lanjut</h3>
+      <p>
+        <a href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">github.com/karawangdev/kara</a>
+        {' · '}
+        <a href="https://raw.githubusercontent.com/karawangdev/kara/main/llms.txt" target="_blank" rel="noopener">llms.txt Kara</a>
+      </p>
+      <p><a href="/">← Kembali ke beranda krwg</a>{' · '}<a href="/wang">Buka halaman Wang →</a></p>
+    </div>
+  </section>
+</BaseLayout>

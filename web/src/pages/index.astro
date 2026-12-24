@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const title = 'krwg (kw) — Peluncur Wang (.wg) & Kara (.kr) | KarawangDev';
+const title = 'krwg (kw) — Peluncur Kara (.kr) & Wang (.wg) | KarawangDev';
 const description =
-  'krwg (alias kw) adalah entry point terpadu untuk Wang dan Kara: satu perintah untuk check, build, run, test, fuzz, LSP, cache, serta toolchain IoT/edge AI Kara. Instal via Homebrew atau curl.';
+  'krwg (alias kw) adalah entry point terpadu untuk Kara dan Wang: toolchain IoT/edge AI Kara (sim, emit-ino, PLC Structured Text) serta CLI umum Wang (run, test, fuzz, LSP, cache). Satu perintah, instal via Homebrew atau curl.';
 
 const brewCmd = 'brew install karawangdev/tap/krwg';
 const curlCmd =
@@ -23,7 +23,7 @@ const schema = {
   downloadUrl: 'https://github.com/karawangdev/krwg',
   softwareVersion: '0.1.1',
   description:
-    'Unified zero-dependency launcher that dispatches .wg files to wangc and .kr files to karac.',
+    'Unified zero-dependency launcher that dispatches .kr files to karac and .wg files to wangc.',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   author: {
     '@type': 'Organization',
@@ -41,7 +41,7 @@ const commands: { cmd: string; desc: string }[] = [
   { cmd: 'kw sim · graph · emit-ino · emit-st', desc: 'Khusus Kara: simulasi, graf, Arduino/ESP32 (.ino), dan PLC Structured Text.' },
   { cmd: 'kw init --cli my_app', desc: 'Scaffold proyek CLI Wang.' },
   { cmd: 'kw init --iot greenhouse', desc: 'Scaffold aturan Kara: irigasi | greenhouse | plc-factory.' },
-  { cmd: 'kw doctor', desc: 'Cek toolchain wangc dan karac.' },
+  { cmd: 'kw doctor', desc: 'Cek toolchain karac dan wangc.' },
   { cmd: 'kw --version', desc: 'Tampilkan versi kedua compiler.' },
 ];
 
@@ -59,11 +59,11 @@ const stats: { num: string; gold?: boolean; lbl: string }[] = [
   <section class="hero" id="top">
     <div class="hero-inner">
       <div>
-        <span class="kicker">KarawangDev · Wang + Kara</span>
+        <span class="kicker">KarawangDev · Kara + Wang</span>
         <h1>Satu perintah <span class="hl">krwg</span> (<span class="mono">kw</span>) untuk dua bahasa.</h1>
         <p class="lead">
           Entry point POSIX <strong>zero-dependency</strong> yang mengarahkan berkas
-          <code>.wg</code> ke <strong>wangc</strong> dan <code>.kr</code> ke <strong>karac</strong> —
+          <code>.kr</code> ke <strong>karac</strong> dan <code>.wg</code> ke <strong>wangc</strong> —
           menjaga kedua compiler tetap kecil, cepat, dan independen.
         </p>
         <div class="hero-cta">
@@ -81,14 +81,34 @@ const stats: { num: string; gold?: boolean; lbl: string }[] = [
     </div>
   </section>
 
-  <section class="container" id="wang">
+  <section class="container" id="bahasa">
     <h2 class="section-title">Dua bahasa, satu peluncur</h2>
     <p class="section-sub">
-      <code>krwg</code> menemukan <code>wangc</code> dan <code>karac</code> di PATH atau
-      <code>~/.local/bin</code>, lalu meneruskan semua argumen tanpa perubahan.
+      <code>krwg</code> menemukan <code>karac</code> dan <code>wangc</code> di PATH atau
+      <code>~/.local/bin</code>, lalu meneruskan semua argumen tanpa perubahan. Pilih bahasa untuk halaman khususnya.
     </p>
     <div class="grid-2">
       <article class="card" id="kara">
+        <div class="card-head">
+          <img src="/assets/kara-icon.svg" width="42" height="42" alt="" />
+          <div>
+            <h3>Kara <span class="tag">.kr · karac</span></h3>
+          </div>
+        </div>
+        <p>
+          DSL deklaratif untuk otomasi industri, pertanian, dan AI tepi. Aturan dibaca
+          seperti konfigurasi namun dikompilasi menjadi kode native — tanpa runtime berat.
+        </p>
+        <ul>
+          <li>Target C99, Arduino/ESP32 (<code>.ino</code>), <code>kara_rules.h</code>, dan IEC 61131-3 PLC Structured Text (<code>emit-st</code>).</li>
+          <li>Perintah khusus: <code>sim</code>, <code>graph</code>, <code>emit-ino</code>, <code>emit-st</code>.</li>
+          <li><code>kw init --iot irigasi|greenhouse|plc-factory</code> untuk scaffold cepat.</li>
+        </ul>
+        <p><a href="/kara">Buka halaman Kara →</a></p>
+        <p><a href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">github.com/karawangdev/kara</a></p>
+      </article>
+
+      <article class="card" id="wang">
         <div class="card-head">
           <img src="/assets/wang-icon.svg" width="42" height="42" alt="" />
           <div>
@@ -106,26 +126,8 @@ const stats: { num: string; gold?: boolean; lbl: string }[] = [
           <li>Tooling ramah AI: <code>check --json</code>, <code>outline --json</code>, <code>test --json</code>, <code>fuzz</code>, <code>lsp</code>.</li>
           <li>Stdlib CLI: <code>wgrep</code>, <code>fs_*</code>, JSON, hash map, <code>proc_exec</code> tanpa shell, arena allocator.</li>
         </ul>
-        <p><a href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">github.com/karawangdev/wang →</a></p>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <img src="/assets/kara-icon.svg" width="42" height="42" alt="" />
-          <div>
-            <h3>Kara <span class="tag">.kr · karac</span></h3>
-          </div>
-        </div>
-        <p>
-          DSL deklaratif untuk otomasi industri, pertanian, dan AI tepi. Aturan dibaca
-          seperti konfigurasi namun dikompilasi menjadi kode native — tanpa runtime berat.
-        </p>
-        <ul>
-          <li>Target C99, Arduino/ESP32 (<code>.ino</code>), <code>kara_rules.h</code>, dan IEC 61131-3 PLC Structured Text (<code>emit-st</code>).</li>
-          <li>Perintah khusus: <code>sim</code>, <code>graph</code>, <code>emit-ino</code>, <code>emit-st</code>.</li>
-          <li><code>kw init --iot irigasi|greenhouse|plc-factory</code> untuk scaffold cepat.</li>
-        </ul>
-        <p><a href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">github.com/karawangdev/kara →</a></p>
+        <p><a href="/wang">Buka halaman Wang →</a></p>
+        <p><a href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">github.com/karawangdev/wang</a></p>
       </article>
     </div>
   </section>
@@ -178,7 +180,7 @@ const stats: { num: string; gold?: boolean; lbl: string }[] = [
   <section class="container" id="install">
     <h2 class="section-title">Instalasi</h2>
     <p class="section-sub">
-      Memasang <code>wangc</code>, <code>karac</code>, <code>krwg</code>, dan alias <code>kw</code>.
+      Memasang <code>karac</code>, <code>wangc</code>, <code>krwg</code>, dan alias <code>kw</code>.
       Membutuhkan <code>cc</code> dan <code>git</code> untuk pemasangan via skrip.
     </p>
     <div class="grid-2">
@@ -193,13 +195,13 @@ const stats: { num: string; gold?: boolean; lbl: string }[] = [
     </div>
     <p class="note" style="margin-top:1.2rem">
       Setelah terpasang, jalankan <code>kw doctor</code> untuk memastikan kedua toolchain terdeteksi.
-      Ekstensi VS Code terpadu untuk <code>.wg</code> dan <code>.kr</code> tersedia di <code>editors/vscode</code>.
+      Ekstensi VS Code terpadu untuk <code>.kr</code> dan <code>.wg</code> tersedia di <code>editors/vscode</code>.
     </p>
     <div class="pill-row">
       <span class="pill">zero-dependency POSIX sh</span>
       <span class="pill">alias: kw</span>
-      <span class="pill">.wg → wangc</span>
       <span class="pill">.kr → karac</span>
+      <span class="pill">.wg → wangc</span>
       <span class="pill">Homebrew: karawangdev/tap/krwg</span>
     </div>
   </section>

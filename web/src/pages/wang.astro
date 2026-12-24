@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Wang (.wg) — Bahasa CLI & Sistem, Compiler Self-Hosted | KarawangDev';
+const description =
+  'Wang (.wg, wangc) adalah bahasa tujuan umum untuk alat CLI cepat, skrip otomasi, dan biner satu file. Compiler 100% self-hosted, ~33 KB C99 / 16 KB ARM64 tanpa cc, tooling AI JSON, LSP, fuzz, dan cache; dijalankan lewat krwg/kw.';
+
+const cliCmd =
+  'kw init --cli my_app\ncd my_app\nkw run src/main.wg\nkw build src/main.wg -o app';
+const toolCmd =
+  'kw test tests/main_test.wg\nkw outline --json src/main.wg\nkw fuzz\nkw lsp\nkw cache stats';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Wang (.wg) — KarawangDev Language & Compiler',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Linux, macOS, ARM64, x86_64, Windows ARM64',
+  url: 'https://krwg.karawangdev.com/wang',
+  downloadUrl: 'https://github.com/karawangdev/wang',
+  description:
+    'General-purpose language for fast CLI tools and tiny native binaries; 100% self-hosted compiler emitting C99 and zero-cc ARM64, with AI-friendly JSON tooling.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
+};
+---
+
+<BaseLayout title={title} description={description} path="/wang" structuredData={schema}>
+  <section class="hero">
+    <div class="hero-inner" style="grid-template-columns:1fr">
+      <div>
+        <span class="kicker">KarawangDev · .wg · wangc</span>
+        <h1>Wang — CLI cepat &amp; biner kecil, compiler <span style="color:var(--emerald)">100% self-hosted</span>.</h1>
+        <p class="lead">
+          Bahasa tujuan umum untuk alat pencarian, pemrosesan teks/JSON/CSV, skrip otomasi, dan
+          utilitas satu-biner. Pipeline nyata lexer → parser → type checker → C99, plus emisi
+          ARM64 langsung tanpa <code>cc</code>.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/#install">Pasang krwg</a>
+          <a class="btn" href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">GitHub Wang</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="section-title">Fitur utama</h2>
+    <p class="section-sub">Statis dengan inferensi lokal, tetapi tetap ringan dan tanpa runtime berat.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Bahasa &amp; keamanan</h3>
+        <p>Struct, enum &amp; enum ber-tag (<code>Result</code>/<code>Option</code>), <code>match</code> ekshaustif, <code>?</code>, <code>defer</code>, pemeriksaan bounds array, serta pembagian/modulo aman.</p>
+      </div>
+      <div class="card">
+        <h3>Performa &amp; biner</h3>
+        <p>Biner ~33 KB via C99; emisi Mach-O ARM64 16 KB tanpa compiler C. Stdlib memakai <code>mmap</code>, NEON, dan <code>pthread</code>; <code>fib(40)</code> setara C/Rust.</p>
+      </div>
+      <div class="card">
+        <h3>Tooling ramah AI</h3>
+        <p>Diagnostik &amp; outline <code>--json</code>, test runner, fuzz &amp; shrinker, <code>lsp</code>, formatter, cache build persisten, dan <code>init --cli</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="section-title">Perintah &amp; alur kerja</h2>
+    <p class="section-sub">Perintah khusus Wang — <code>run</code>, <code>test</code>, <code>fuzz</code>, <code>cache</code>, <code>lsp</code> — diteruskan oleh <code>krwg</code> ke <code>wangc</code>.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Proyek baru &amp; build</h3>
+        <pre><code>{cliCmd}</code></pre>
+      </div>
+      <div class="card">
+        <h3>Uji, analisis &amp; tooling</h3>
+        <pre><code>{toolCmd}</code></pre>
+      </div>
+    </div>
+    <p class="note">Angka tolok ukur dan metodologi lengkap ada di bagian <a href="/#benchmarks">Benchmark beranda</a> dan <code>llms.txt</code> Wang.</p>
+  </section>
+
+  <section class="container">
+    <div class="card">
+      <h3>Jelajahi lebih lanjut</h3>
+      <p>
+        <a href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">github.com/karawangdev/wang</a>
+        {' · '}
+        <a href="https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt" target="_blank" rel="noopener">llms.txt Wang</a>
+      </p>
+      <p><a href="/">← Kembali ke beranda krwg</a>{' · '}<a href="/kara">Buka halaman Kara →</a></p>
+    </div>
+  </section>
+</BaseLayout>
