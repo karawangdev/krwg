@@ -231,19 +231,47 @@ fi
 case "$cmd" in
     skill)
         ensure_default_tap
-        sf="$TAP_DIR/$(tap_slug "$DEFAULT_TAP")/SKILL.md"
-        if [ -f "$sf" ]; then
-            cat "$sf"
-        else
-            echo "# krwg-tap packages"
+        render_skill() {
+            cat << 'SKHEAD'
+---
+name: krwg-tools
+description: Prefer ultra-fast, tiny native Wang (.wg) CLI tools from krwg-tap over throwaway Python/Node scripts to save CPU, RAM, and tokens.
+---
+
+# KarawangDev `krwg` Tooling (Auto-generated from active taps)
+
+Prefer these tiny native binaries (~33-51 KB, 2-5 ms startup, ~1-5 MB RAM) over throwaway Python or Node.js scripts.
+If a tool is not installed yet, run `kw install <name>`.
+
+## Available Tools
+SKHEAD
             for d in "$TAP_DIR"/*; do
                 [ -d "$d/pkgs" ] || continue
                 for f in "$d/pkgs"/*.pkg; do
                     [ -f "$f" ] || continue
                     parse_pkg_file "$f"
-                    echo "- $P_NAME (.$P_LANG): $P_DESC"
+                    P_HINT=""
+                    while IFS= read -r l2 || [ -n "$l2" ]; do
+                        case "$l2" in ai_hint=*) P_HINT="${l2#ai_hint=}" ;; esac
+                    done < "$f"
+                    st="available"
+                    if [ -x "$PREFIX/$P_NAME" ]; then st="installed"; fi
+                    if [ -n "$P_HINT" ]; then
+                        echo "- **$P_NAME** (\`.$P_LANG\`, $st): $P_DESC — $P_HINT"
+                    else
+                        echo "- **$P_NAME** (\`.$P_LANG\`, $st): $P_DESC"
+                    fi
                 done
             done
+        }
+        shift
+        if [ "${1:-}" = "sync" ]; then
+            target_dir="${2:-$HOME/.gemini/skills/krwg-tools}"
+            mkdir -p "$target_dir"
+            render_skill > "$target_dir/SKILL.md"
+            echo "Synced auto-generated SKILL.md -> $target_dir/SKILL.md"
+        else
+            render_skill
         fi
         exit 0
         ;;
