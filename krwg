@@ -29,7 +29,7 @@ Usage:
   krwg --version                  Show installed wangc & karac versions
 
 Kara-only commands: sim, graph, emit-ino, emit-st
-Wang-only commands: run, test, cache, lsp
+Wang-only commands: run, test, fuzz, cache, lsp
 Shared commands   : check, fmt, outline, emit-c, build, init, doctor
 EOF
     exit 0
@@ -75,7 +75,7 @@ esac
 
 # Wang-only subcommands
 case "$cmd" in
-    run|test|cache|lsp)
+    run|test|fuzz|cache|lsp)
         [ -n "$WANGC" ] || { echo "error: wangc not found" >&2; exit 1; }
         exec "$WANGC" "$@"
         ;;

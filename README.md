@@ -40,7 +40,7 @@ kw check app.wg                       # -> wangc check app.wg
 kw check greenhouse.kr                # -> karac check greenhouse.kr
 kw outline --json greenhouse.kr       # -> karac outline --json greenhouse.kr
 kw sim --json greenhouse.kr           # Kara-only -> karac
-kw run / test / lsp / cache ...       # Wang-only -> wangc
+kw run / test / fuzz / lsp / cache ... # Wang-only -> wangc
 kw init --cli my_app                  # scaffold a Wang project
 kw init --iot greenhouse              # scaffold a Kara rule (irigasi|greenhouse|plc-factory)
 ```
