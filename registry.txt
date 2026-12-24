@@ -1,0 +1,20 @@
+# krwg package registry — format: name|repo_url|description|lang|build
+mdlp|https://github.com/madnaen/mdlp|Fast 51KB multi-platform media downloader (YouTube, TikTok, X, IG, HLS)|wg|make
+wgrep|https://github.com/karawangdev/wang|Blazing-fast NEON + mmap grep CLI (34KB)|wg|example:examples/wgrep.wg
+wlog|https://github.com/karawangdev/wang|Nginx/Apache CLF & JSONL log analyzer (13ms/100k)|wg|example:examples/wlog.wg
+wjq|https://github.com/karawangdev/wang|Tiny JSON query CLI|wg|example:examples/wjq.wg
+wtree|https://github.com/karawangdev/wang|Visual directory tree viewer|wg|example:examples/wtree.wg
+wstat|https://github.com/karawangdev/wang|Text stats & word frequency CLI|wg|example:examples/wstat.wg
+wuniq|https://github.com/karawangdev/wang|Order-preserving duplicate line filter|wg|example:examples/wuniq.wg
+wcat|https://github.com/karawangdev/wang|Streaming binary-safe cat|wg|example:examples/wcat.wg
+wcp|https://github.com/karawangdev/wang|Fast clonefile/streaming cp|wg|example:examples/wcp.wg
+wtail|https://github.com/karawangdev/wang|Backwards-seeking tail|wg|example:examples/wtail.wg
+wwhich|https://github.com/karawangdev/wang|Fast PATH executable lookup|wg|example:examples/wwhich.wg
+whex|https://github.com/karawangdev/wang|NUL-safe binary hex dump|wg|example:examples/whex.wg
+wenv|https://github.com/karawangdev/wang|.env vs .env.example CI linter|wg|example:examples/wenv.wg
+wtask|https://github.com/karawangdev/wang|Tiny task runner (just/make)|wg|example:examples/wtask.wg
+wdiff|https://github.com/karawangdev/wang|Line-by-line ANSI file diff|wg|example:examples/wdiff.wg
+wdu|https://github.com/karawangdev/wang|Disk usage summary by extension|wg|example:examples/wdu.wg
+wcount|https://github.com/karawangdev/wang|Fast wc -l line counter|wg|example:examples/wcount.wg
+wfind|https://github.com/karawangdev/wang|Fast directory traversal|wg|example:examples/wfind.wg
+wcsv|https://github.com/karawangdev/wang|CSV & category aggregator with JSON output|wg|example:examples/wcsv.wg

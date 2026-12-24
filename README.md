@@ -45,6 +45,20 @@ kw init --cli my_app                  # scaffold a Wang project
 kw init --iot greenhouse              # scaffold a Kara rule (irigasi|greenhouse|plc-factory)
 ```
 
+## Package Manager (`kw install`)
+
+`krwg` (`kw`) doubles as a lightweight, zero-dependency package manager backed by [`registry.txt`](registry.txt):
+
+```sh
+kw list                               # list all packages & installed status
+kw search media                       # search registry
+kw info mdlp                          # inspect package details
+kw install mdlp                       # clone & build into ~/.local/bin/mdlp
+kw install https://github.com/u/repo  # install any Wang repo from GitHub
+kw update mdlp                        # pull & rebuild package (or omit name for all)
+kw uninstall mdlp                     # remove installed binary & cache
+```
+
 ## VS Code Extension (`.wg` & `.kr`)
 
 Unified syntax highlighting for both **Wang** (`.wg`) and **Kara** (`.kr`) lives in [`editors/vscode`](editors/vscode). Copy or symlink it to `~/.vscode/extensions/krwg-lang`.
