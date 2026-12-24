@@ -156,6 +156,7 @@ Tap & package commands (default tap: karawangdev/krwg-tap):
   krwg list                          List available packages & installed status
   krwg search <query>                Search packages across active taps
   krwg info <name>                   Show package manifest details
+  krwg skill                         Print AI-agent SKILL.md for krwg-tap tools
   krwg install <name|tap/pkg|url>    Install from tap or GitHub URL
   krwg update [name]                 Update taps and rebuild package(s)
   krwg uninstall <name>              Remove installed package
@@ -228,6 +229,24 @@ fi
 
 # Package manager subcommands
 case "$cmd" in
+    skill)
+        ensure_default_tap
+        sf="$TAP_DIR/$(tap_slug "$DEFAULT_TAP")/SKILL.md"
+        if [ -f "$sf" ]; then
+            cat "$sf"
+        else
+            echo "# krwg-tap packages"
+            for d in "$TAP_DIR"/*; do
+                [ -d "$d/pkgs" ] || continue
+                for f in "$d/pkgs"/*.pkg; do
+                    [ -f "$f" ] || continue
+                    parse_pkg_file "$f"
+                    echo "- $P_NAME (.$P_LANG): $P_DESC"
+                done
+            done
+        fi
+        exit 0
+        ;;
     list|ls)
         ensure_default_tap
         printf "%-10s %-11s %-7s %s\n" "PACKAGE" "STATUS" "VER" "DESCRIPTION"
