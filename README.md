@@ -39,6 +39,19 @@ kw init --cli my_app                  # scaffold a Wang project
 kw init --iot greenhouse              # scaffold a Kara rule (irigasi|greenhouse|plc-factory)
 ```
 
+## VS Code Extension (`.wg` & `.kr`)
+
+Unified syntax highlighting for both **Wang** (`.wg`) and **Kara** (`.kr`) lives in [`editors/vscode`](editors/vscode). Copy or symlink it to `~/.vscode/extensions/krwg-lang`.
+
+## End-to-End Demo: Kara → Wang Telemetry
+
+Pipe JSON telemetry from a compiled **Kara** rule directly into a **Wang** CLI monitor:
+
+```sh
+kw build greenhouse.kr -o gh
+./gh 20 0.92 --json --loop 5 | kw run examples/e2e_telemetry.wg
+```
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

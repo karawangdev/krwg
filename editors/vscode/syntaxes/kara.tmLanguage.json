@@ -1,0 +1,52 @@
+{
+  "name": "Kara",
+  "scopeName": "source.kara",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#keywords" },
+    { "include": "#units" },
+    { "include": "#hardware" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.kara", "match": "//.*$" },
+        { "name": "comment.block.kara", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.kara", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.kara", "match": "\\\\." }] }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "name": "keyword.control.kara", "match": "\\b(rule|every|if|else|failsafe|hysteresis|ai_decide|min_confidence)\\b" },
+        { "name": "keyword.declaration.kara", "match": "\\b(unit|sensor|actuator|schema|extern)\\b" }
+      ]
+    },
+    "units": {
+      "patterns": [
+        { "name": "entity.name.type.unit.kara", "match": "\\b(Percent|Celsius|Fahrenheit|Bar|psi|Liter|mL|Watt|pH|Volt|RPM|Second)\\b" }
+      ]
+    },
+    "hardware": {
+      "patterns": [
+        { "name": "support.function.hardware.kara", "match": "\\b(gpio|dht22|bme280|modbus|relay|pwm|on|off)\\b" }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.kara", "match": "\\b0x[0-9a-fA-F]+\\b|\\b[0-9]+(\\.[0-9]+)?(ms|s|m|h|C|F|bar|psi|L|mL|W|pH|V|RPM|%)?" }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.kara", "match": "&&|\\|\\||<=|>=|==|!=|<|>|@|:" }
+      ]
+    }
+  }
+}

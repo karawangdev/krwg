@@ -1,0 +1,39 @@
+{
+  "name": "krwg-lang",
+  "displayName": "KarawangDev Languages (Wang .wg & Kara .kr)",
+  "description": "Syntax highlighting for Wang (.wg) and Kara (.kr) programming languages",
+  "version": "1.0.0",
+  "publisher": "karawangdev",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "wang",
+        "aliases": ["Wang", "wang"],
+        "extensions": [".wg"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "kara",
+        "aliases": ["Kara", "kara"],
+        "extensions": [".kr"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wang",
+        "scopeName": "source.wang",
+        "path": "./syntaxes/wang.tmLanguage.json"
+      },
+      {
+        "language": "kara",
+        "scopeName": "source.kara",
+        "path": "./syntaxes/kara.tmLanguage.json"
+      }
+    ]
+  }
+}
