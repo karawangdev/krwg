@@ -1,0 +1,104 @@
+#!/bin/sh
+# kw - Unified KarawangDev entry point for Wang (.wg -> wangc) and Kara (.kr -> karac)
+set -eu
+
+find_bin() {
+    name="$1"
+    if command -v "$name" >/dev/null 2>&1; then
+        command -v "$name"
+    elif [ -x "$HOME/.local/bin/$name" ]; then
+        echo "$HOME/.local/bin/$name"
+    else
+        echo ""
+    fi
+}
+
+WANGC="$(find_bin wangc)"
+KARAC="$(find_bin karac)"
+
+if [ "$#" -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ "$1" = "help" ]; then
+    cat << 'EOF'
+kw - Unified KarawangDev launcher for Wang (.wg) & Kara (.kr)
+
+Usage:
+  kw <cmd> <file.wg> [args...]    Dispatches to wangc (CLI & general-purpose)
+  kw <cmd> <file.kr> [args...]    Dispatches to karac (Edge AI & IoT DSL)
+  kw init --cli [dir]             Scaffold a Wang project (wangc init)
+  kw init --iot [template]        Scaffold a Kara rule (irigasi|greenhouse|plc-factory)
+  kw doctor                       Check both wangc & karac toolchains
+  kw --version                    Show installed wangc & karac versions
+
+Kara-only commands: sim, graph, emit-ino
+Wang-only commands: run, test, cache, lsp
+Shared commands   : check, fmt, outline, emit-c, build, init, doctor
+EOF
+    exit 0
+fi
+
+cmd="$1"
+
+if [ "$cmd" = "-v" ] || [ "$cmd" = "--version" ] || [ "$cmd" = "version" ]; then
+    [ -n "$WANGC" ] && "$WANGC" --version || echo "wangc: not installed"
+    [ -n "$KARAC" ] && "$KARAC" --version || echo "karac: not installed"
+    exit 0
+fi
+
+if [ "$cmd" = "doctor" ]; then
+    [ -n "$WANGC" ] && "$WANGC" doctor || echo "wangc: MISSING"
+    echo ""
+    [ -n "$KARAC" ] && "$KARAC" doctor || echo "karac: MISSING"
+    exit 0
+fi
+
+if [ "$cmd" = "init" ]; then
+    shift
+    if [ "${1:-}" = "--iot" ]; then
+        shift
+        tmpl="${1:-irigasi}"
+        [ -n "$KARAC" ] || { echo "error: karac not found" >&2; exit 1; }
+        exec "$KARAC" init "--template=$tmpl"
+    fi
+    if [ "${1:-}" = "--cli" ]; then
+        shift
+    fi
+    [ -n "$WANGC" ] || { echo "error: wangc not found" >&2; exit 1; }
+    exec "$WANGC" init "$@"
+fi
+
+# Kara-only subcommands
+case "$cmd" in
+    sim|graph|emit-ino)
+        [ -n "$KARAC" ] || { echo "error: karac not found" >&2; exit 1; }
+        exec "$KARAC" "$@"
+        ;;
+esac
+
+# Wang-only subcommands
+case "$cmd" in
+    run|test|cache|lsp)
+        [ -n "$WANGC" ] || { echo "error: wangc not found" >&2; exit 1; }
+        exec "$WANGC" "$@"
+        ;;
+esac
+
+# Dispatch by file extension in arguments
+for arg in "$@"; do
+    case "$arg" in
+        *.kr)
+            [ -n "$KARAC" ] || { echo "error: karac not found" >&2; exit 1; }
+            exec "$KARAC" "$@"
+            ;;
+        *.wg)
+            [ -n "$WANGC" ] || { echo "error: wangc not found" >&2; exit 1; }
+            exec "$WANGC" "$@"
+            ;;
+    esac
+done
+
+# Fallback: wang.toml -> wangc, else error
+if [ -f "wang.toml" ] && [ -n "$WANGC" ]; then
+    exec "$WANGC" "$@"
+fi
+
+echo "kw: could not determine target (.wg or .kr) for '$cmd'. Run 'kw --help'." >&2
+exit 1
