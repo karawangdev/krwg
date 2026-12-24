@@ -336,7 +336,28 @@ SKHEAD
     install|add)
         shift
         target="${1:-}"
-        [ -n "$target" ] || { echo "usage: krwg install <name|owner/repo/pkg|git-url>" >&2; exit 1; }
+        [ -n "$target" ] || { echo "usage: krwg install <name|owner/repo/pkg|git-url|--preset ai>" >&2; exit 1; }
+        if [ "$target" = "--preset" ]; then
+            preset="${2:-ai}"
+            if [ "$preset" != "ai" ]; then
+                echo "krwg: unknown preset '$preset' (available: ai)" >&2
+                exit 1
+            fi
+            ensure_default_tap
+            for pkg in wgrep wjq wlog wtree wcount wsum wtime wuuid wb64 wenv mdlp; do
+                if [ -x "$PREFIX/$pkg" ]; then
+                    echo "OK (already installed): $pkg"
+                    continue
+                fi
+                mf="$(find_pkg_manifest "$pkg" || true)"
+                if [ -n "$mf" ]; then
+                    parse_pkg_file "$mf"
+                    build_and_install_repo "$P_NAME" "$P_REPO" "$P_BUILD"
+                fi
+            done
+            "$0" skill sync
+            exit 0
+        fi
         case "$target" in
             http://*|https://*|git@*)
                 nm="$(basename "$target" .git)"

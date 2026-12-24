@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'AI Agents & Benchmarks — krwg (kw) | KarawangDev';
+const description =
+  'Gunakan tools native Wang (.wg) dari krwg-tap sebagai pengganti script Python/Node sekali pakai untuk menghemat waktu, RAM, dan token AI.';
+
+const setupCmd = `kw install --preset ai\nkw skill sync`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'AI Agents & Benchmarks — krwg-tap Native CLI Tools',
+  url: 'https://krwg.karawangdev.com/ai',
+  description,
+  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
+};
+---
+
+<BaseLayout title={title} description={description} path="/ai" structuredData={schema}>
+  <section class="hero">
+    <div class="hero-inner" style="grid-template-columns:1fr">
+      <div>
+        <span class="kicker">AI-Native CLI · Zero Python Overhead</span>
+        <h1>Hemat waktu, RAM &amp; token dengan <span style="color:var(--emerald)">krwg</span>.</h1>
+        <p class="lead">
+          Pasang bundel tools native Wang (<code>33–51 KB</code>, startup <code>2–5 ms</code>)
+          sekali perintah, lalu sinkronkan <code>SKILL.md</code> otomatis agar agen AI kamu
+          memilih binary native dibanding menulis script Python sekali pakai.
+        </p>
+        <div class="install-quick">
+          <pre><code>{setupCmd}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="section-title">Studi Kasus Nyata: 1× Audit Repo (5 Tugas)</h2>
+    <p class="section-sub">
+      Diukur langsung di Apple Silicon macOS: tree repo, search teks, hitung baris, checksum, dan query JSON.
+    </p>
+    <div class="bench">
+      <div class="stat">
+        <div class="num">3.6×</div>
+        <div class="lbl">Waktu turun dari 94.93 ms → 26.15 ms</div>
+      </div>
+      <div class="stat">
+        <div class="num gold">3.9×</div>
+        <div class="lbl">Peak RAM turun dari 12.92 MB → 3.31 MB</div>
+      </div>
+      <div class="stat">
+        <div class="num">~60%</div>
+        <div class="lbl">Token perintah AI lebih ringkas (1 baris vs script Python)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="grid-2">
+      <div class="card">
+        <h3><code>mdlp</code> vs <code>yt-dlp</code> (YouTube)</h3>
+        <ul>
+          <li>Ukuran biner: <strong>50.8 KB</strong> vs 36.2 MB</li>
+          <li>Download <code>jNQXAC9IVRw</code>: <strong>334 ms</strong> vs 5,598 ms</li>
+          <li>Peak RAM: <strong>4.55 MB</strong> vs 85.55 MB (18.8× lebih hemat)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Dipakai di Semua Harness AI</h3>
+        <p>
+          Format <code>SKILL.md</code> universal — cocok untuk Antigravity, Claude Code, Codex,
+          Cursor, Cline, dan GitHub Copilot (<code>AGENTS.md</code> / <code>.cursorrules</code>).
+        </p>
+        <pre><code>kw skill sync /path/ke/skills/krwg-tools</code></pre>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
