@@ -17,7 +17,13 @@ A tiny zero-dependency POSIX `sh` entry point (usable as **`krwg`** or **`kw`**)
 
 ## Install
 
-One-line install for Linux & macOS (installs `wangc`, `karac`, `krwg`, and alias `kw` into `~/.local/bin`, requires `cc` and `git`):
+Via Homebrew (installs `wangc`, `karac`, `krwg`, and alias `kw`):
+
+```bash
+brew install karawangdev/tap/krwg
+```
+
+Or one-line install for Linux & macOS (installs `wangc`, `karac`, `krwg`, and alias `kw` into `~/.local/bin`, requires `cc` and `git`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/karawangdev/krwg/main/install.sh | sh
