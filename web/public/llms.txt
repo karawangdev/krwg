@@ -1,0 +1,49 @@
+# krwg (kw) — KarawangDev Language Ecosystem
+
+> Official hub for **Wang (`.wg`)**, **Kara (`.kr`)**, and the unified CLI launcher **`krwg` (`kw`)**.
+
+- Website: https://krwg.karawangdev.com
+- Parent org: https://karawangdev.com
+- GitHub (krwg): https://github.com/karawangdev/krwg
+- GitHub (Wang): https://github.com/karawangdev/wang
+- GitHub (Kara): https://github.com/karawangdev/kara
+- Homebrew Tap: https://github.com/karawangdev/homebrew-tap
+
+## Install
+
+```sh
+brew install karawangdev/tap/krwg
+```
+
+Or via curl (Linux & macOS, requires `cc` and `git`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/karawangdev/krwg/main/install.sh | sh
+```
+
+## Languages
+
+- **Wang (`.wg`, `wangc 0.1.1`)**: 100% pure-Wang self-hosted compiler for fast CLI tools and tiny native binaries (~33 KB C99, 16 KB zero-cc ARM64 Mach-O, 132 B Linux ARM64 ELF64, 166 B Linux x86_64 ELF64, 1.5 KB Windows ARM64 PE32+). AI-friendly JSON CLI (`check --json`, `outline --json`, `test --json`, `fuzz --json`, `lsp`).
+  - Reference: https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt
+- **Kara (`.kr`, `karac 1.1.1`)**: Declarative DSL for industrial automation, agriculture, and edge AI. Compiles to native C99, Arduino/ESP32 `.ino`, drop-in `kara_rules.h`, and IEC 61131-3 PLC Structured Text (`emit-st`).
+  - Reference: https://raw.githubusercontent.com/karawangdev/kara/main/llms.txt
+
+## Key Benchmarks (Wang v0.1.1, Apple Silicon)
+
+- `sort 100k i64`: 4.64 ms (Rust 5.05 ms, C qsort 10.42 ms)
+- `HashMap 100k`: 5.18 ms (Rust 6.82 ms, Python 43.26 ms)
+- `primes < 200k`: 10.08 ms (Rust 11.49 ms, C 11.50 ms)
+- `wlog` (100k CLF): 13.07 ms (Rust 12.70 ms, Node 79.53 ms, Python 118.43 ms)
+- `wgrep` (46.5 MB): 5.09 ms (Blood bgrep 8.14 ms, ripgrep 12.07 ms)
+- `fib(40)`: 309.18 ms (C 308.84 ms, Rust 328.11 ms)
+- `wangc run` cached: 7.04 ms (10.5x faster)
+
+## Unified Commands (`krwg` / `kw`)
+
+- `kw check <file.wg|file.kr>`
+- `kw outline --json <file.wg|file.kr>`
+- `kw fmt <file.wg|file.kr>`
+- `kw build <file.wg|file.kr> -o <out>`
+- `kw run / test / fuzz / cache / lsp` (Wang only)
+- `kw sim / graph / emit-ino / emit-st` (Kara only)
+- `kw init --cli <dir>` / `kw init --iot <template>`

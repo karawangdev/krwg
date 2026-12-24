@@ -1,0 +1,21 @@
+{
+  "name": "krwg-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official landing page for krwg (kw), Wang (.wg), and Kara (.kr) — krwg.karawangdev.com",
+  "homepage": "https://krwg.karawangdev.com",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "npx wrangler pages dev ./dist",
+    "deploy": "npm run build && npx wrangler pages deploy ./dist --project-name krwg --branch main"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "typescript": "^5.7.0"
+  }
+}
