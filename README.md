@@ -45,19 +45,25 @@ kw init --cli my_app                  # scaffold a Wang project
 kw init --iot greenhouse              # scaffold a Kara rule (irigasi|greenhouse|plc-factory)
 ```
 
-## Package Manager (`kw install`)
+## Package Manager & Taps (`kw tap` / `kw install`)
 
-`krwg` (`kw`) doubles as a lightweight, zero-dependency package manager backed by [`registry.txt`](registry.txt):
+`krwg` (`kw`) uses the community tap repository [**`karawangdev/krwg-tap`**](https://github.com/karawangdev/krwg-tap) (1 manifest file per package under `pkgs/*.pkg`):
 
 ```sh
-kw list                               # list all packages & installed status
-kw search media                       # search registry
-kw info mdlp                          # inspect package details
-kw install mdlp                       # clone & build into ~/.local/bin/mdlp
-kw install https://github.com/u/repo  # install any Wang repo from GitHub
-kw update mdlp                        # pull & rebuild package (or omit name for all)
-kw uninstall mdlp                     # remove installed binary & cache
+kw tap list                                # list active taps
+kw tap add <owner>/<repo>                  # add a community/personal tap
+kw tap update                              # refresh all taps
+kw list                                    # list all packages & installed status
+kw search media                            # search across active taps
+kw info mdlp                               # inspect package manifest details
+kw install mdlp                            # install from default tap -> ~/.local/bin/mdlp
+kw install <owner>/<repo>/<pkg>            # install from a specific tap
+kw install https://github.com/u/repo       # install any Wang/Kara repo directly
+kw update mdlp                             # pull & rebuild (omit name for all)
+kw uninstall mdlp                          # remove installed binary & cache
 ```
+
+Want to publish your own tool? Fork [`karawangdev/krwg-tap`](https://github.com/karawangdev/krwg-tap), add `pkgs/<name>.pkg`, and open a Pull Request (see its `CONTRIBUTING.md`).
 
 ## VS Code Extension (`.wg` & `.kr`)
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# krwg (alias: kw) - Unified KarawangDev launcher & package manager for Wang (.wg) and Kara (.kr)
+# krwg (alias: kw) - Unified KarawangDev launcher & multi-tap package manager for Wang (.wg) and Kara (.kr)
 set -eu
 
 find_bin() {
@@ -17,35 +17,80 @@ WANGC="$(find_bin wangc)"
 KARAC="$(find_bin karac)"
 PREFIX="${KRWG_PREFIX:-$HOME/.local/bin}"
 KRWG_HOME="${KRWG_HOME:-$HOME/.local/share/krwg}"
+TAP_DIR="$KRWG_HOME/taps"
 PKG_DIR="$KRWG_HOME/pkgs"
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-REGISTRY_URL="https://raw.githubusercontent.com/karawangdev/krwg/main/registry.txt"
+DEFAULT_TAP="karawangdev/krwg-tap"
 
-load_registry() {
-    if [ -f "$SCRIPT_DIR/registry.txt" ]; then
-        cat "$SCRIPT_DIR/registry.txt"
-    elif [ -f "$KRWG_HOME/registry.txt" ]; then
-        cat "$KRWG_HOME/registry.txt"
-    else
-        mkdir -p "$KRWG_HOME"
-        curl -fsSL --max-time 10 "$REGISTRY_URL" -o "$KRWG_HOME/registry.txt" 2>/dev/null || {
-            echo "error: failed to fetch krwg registry from $REGISTRY_URL" >&2
+tap_slug() {
+    echo "$1" | tr '/' '_'
+}
+
+ensure_tap() {
+    spec="$1"
+    slug="$(tap_slug "$spec")"
+    dir="$TAP_DIR/$slug"
+    if [ ! -d "$dir/.git" ]; then
+        mkdir -p "$TAP_DIR"
+        git clone --depth 1 "https://github.com/$spec.git" "$dir" >/dev/null 2>&1 || {
+            echo "error: failed to clone tap https://github.com/$spec.git" >&2
             exit 1
         }
-        cat "$KRWG_HOME/registry.txt"
     fi
 }
 
-refresh_registry() {
-    mkdir -p "$KRWG_HOME"
-    if curl -fsSL --max-time 10 "$REGISTRY_URL" -o "$KRWG_HOME/registry.txt" 2>/dev/null; then
-        echo "Updated registry cache ($KRWG_HOME/registry.txt)"
-    fi
+ensure_default_tap() {
+    ensure_tap "$DEFAULT_TAP"
 }
 
-lookup_pkg() {
+parse_pkg_file() {
+    f="$1"
+    P_NAME=""
+    P_REPO=""
+    P_LANG=""
+    P_BUILD=""
+    P_VER=""
+    P_LIC=""
+    P_AUTHOR=""
+    P_DESC=""
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+            ""|\#*) continue ;;
+            name=*)    P_NAME="${line#name=}" ;;
+            repo=*)    P_REPO="${line#repo=}" ;;
+            lang=*)    P_LANG="${line#lang=}" ;;
+            build=*)   P_BUILD="${line#build=}" ;;
+            version=*) P_VER="${line#version=}" ;;
+            license=*) P_LIC="${line#license=}" ;;
+            author=*)  P_AUTHOR="${line#author=}" ;;
+            desc=*)    P_DESC="${line#desc=}" ;;
+        esac
+    done < "$f"
+}
+
+find_pkg_manifest() {
     target="$1"
-    load_registry | grep -v '^#' | grep -v '^$' | awk -F'|' -v t="$target" '$1 == t { print; exit }'
+    ensure_default_tap
+    # Explicit tap: owner/repo/pkg
+    case "$target" in
+        */*/*)
+            owner="$(echo "$target" | cut -d'/' -f1)"
+            repo="$(echo "$target" | cut -d'/' -f2)"
+            pkg="$(echo "$target" | cut -d'/' -f3)"
+            ensure_tap "$owner/$repo"
+            cand="$TAP_DIR/$(tap_slug "$owner/$repo")/pkgs/$pkg.pkg"
+            if [ -f "$cand" ]; then echo "$cand"; return 0; fi
+            return 1
+            ;;
+    esac
+    # Default tap first, then other installed taps
+    def="$TAP_DIR/$(tap_slug "$DEFAULT_TAP")/pkgs/$target.pkg"
+    if [ -f "$def" ]; then echo "$def"; return 0; fi
+    for d in "$TAP_DIR"/*; do
+        [ -d "$d/pkgs" ] || continue
+        cand="$d/pkgs/$target.pkg"
+        if [ -f "$cand" ]; then echo "$cand"; return 0; fi
+    done
+    return 1
 }
 
 build_and_install_repo() {
@@ -93,23 +138,27 @@ build_and_install_repo() {
 
 if [ "$#" -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ "$1" = "help" ]; then
     cat << 'EOF'
-krwg (alias: kw) - Unified KarawangDev launcher & package manager for Wang (.wg) & Kara (.kr)
+krwg (alias: kw) - Unified KarawangDev launcher & multi-tap package manager
 
 Language commands:
-  krwg <cmd> <file.wg> [args...]   Dispatches to wangc (CLI & general-purpose)
-  krwg <cmd> <file.kr> [args...]   Dispatches to karac (Edge AI & IoT DSL)
-  krwg init --cli [dir]            Scaffold a Wang project (wangc init)
-  krwg init --iot [template]       Scaffold a Kara rule (irigasi|greenhouse|plc-factory)
-  krwg doctor                      Check both wangc & karac toolchains
-  krwg --version                   Show installed wangc & karac versions
+  krwg <cmd> <file.wg> [args...]     Dispatches to wangc (CLI & general-purpose)
+  krwg <cmd> <file.kr> [args...]     Dispatches to karac (Edge AI & IoT DSL)
+  krwg init --cli [dir]              Scaffold a Wang project (wangc init)
+  krwg init --iot [template]         Scaffold a Kara rule (irigasi|greenhouse|plc-factory)
+  krwg doctor                        Check both wangc & karac toolchains
+  krwg --version                     Show installed wangc & karac versions
 
-Package commands:
-  krwg list                        List available packages & installed status
-  krwg search <query>              Search registry packages
-  krwg info <name>                 Show package details
-  krwg install <name|git-url>      Install tool from registry or GitHub URL
-  krwg update [name]               Update one or all installed packages
-  krwg uninstall <name>            Remove installed package
+Tap & package commands (default tap: karawangdev/krwg-tap):
+  krwg tap list                      List active taps
+  krwg tap add <owner/repo>          Add a custom tap repository
+  krwg tap remove <owner/repo>       Remove a tap repository
+  krwg tap update                    Pull latest manifests from all taps
+  krwg list                          List available packages & installed status
+  krwg search <query>                Search packages across active taps
+  krwg info <name>                   Show package manifest details
+  krwg install <name|tap/pkg|url>    Install from tap or GitHub URL
+  krwg update [name]                 Update taps and rebuild package(s)
+  krwg uninstall <name>              Remove installed package
 
 Kara-only commands: sim, graph, emit-ino, emit-st
 Wang-only commands: run, test, fuzz, cache, lsp
@@ -133,15 +182,65 @@ if [ "$cmd" = "doctor" ]; then
     exit 0
 fi
 
+# Tap management
+if [ "$cmd" = "tap" ]; then
+    shift
+    sub="${1:-list}"
+    case "$sub" in
+        list|ls)
+            ensure_default_tap
+            for d in "$TAP_DIR"/*; do
+                [ -d "$d/.git" ] || continue
+                url="$(git -C "$d" config --get remote.origin.url 2>/dev/null || echo "$d")"
+                n="$(find "$d/pkgs" -name '*.pkg' 2>/dev/null | wc -l | tr -d ' ')"
+                echo "$url ($n packages)"
+            done
+            ;;
+        add)
+            shift
+            spec="${1:-}"
+            [ -n "$spec" ] || { echo "usage: krwg tap add <owner/repo>" >&2; exit 1; }
+            ensure_tap "$spec"
+            echo "Added tap $spec"
+            ;;
+        remove|rm)
+            shift
+            spec="${1:-}"
+            [ -n "$spec" ] || { echo "usage: krwg tap remove <owner/repo>" >&2; exit 1; }
+            rm -rf "$TAP_DIR/$(tap_slug "$spec")"
+            echo "Removed tap $spec"
+            ;;
+        update|pull)
+            ensure_default_tap
+            for d in "$TAP_DIR"/*; do
+                [ -d "$d/.git" ] || continue
+                git -C "$d" pull --ff-only --quiet || true
+            done
+            echo "Updated all taps."
+            ;;
+        *)
+            echo "usage: krwg tap <list|add|remove|update>" >&2
+            exit 1
+            ;;
+    esac
+    exit 0
+fi
+
 # Package manager subcommands
 case "$cmd" in
     list|ls)
-        printf "%-10s %-11s %s\n" "PACKAGE" "STATUS" "DESCRIPTION"
-        printf "%-10s %-11s %s\n" "-------" "------" "-----------"
-        load_registry | grep -v '^#' | grep -v '^$' | while IFS='|' read -r nm repo desc lang bspec; do
-            st="available"
-            if [ -x "$PREFIX/$nm" ]; then st="installed"; fi
-            printf "%-10s %-11s %s\n" "$nm" "$st" "$desc"
+        ensure_default_tap
+        printf "%-10s %-11s %-7s %s\n" "PACKAGE" "STATUS" "VER" "DESCRIPTION"
+        printf "%-10s %-11s %-7s %s\n" "-------" "------" "---" "-----------"
+        for d in "$TAP_DIR"/*; do
+            [ -d "$d/pkgs" ] || continue
+            for f in "$d/pkgs"/*.pkg; do
+                [ -f "$f" ] || continue
+                parse_pkg_file "$f"
+                st="available"
+                if [ -x "$PREFIX/$P_NAME" ]; then st="installed"; fi
+                printf "%-10s %-11s %-7s %s\n" "$P_NAME" "$st" "${P_VER:--}" "$P_DESC"
+            done
         done
         exit 0
         ;;
@@ -149,70 +248,85 @@ case "$cmd" in
         shift
         q="${1:-}"
         [ -n "$q" ] || { echo "usage: krwg search <query>" >&2; exit 1; }
-        load_registry | grep -v '^#' | grep -v '^$' | grep -i "$q" | while IFS='|' read -r nm repo desc lang bspec; do
-            st="available"
-            if [ -x "$PREFIX/$nm" ]; then st="installed"; fi
-            printf "%-10s %-11s %s (%s)\n" "$nm" "$st" "$desc" "$repo"
-        done || echo "No packages matching '$q'."
+        ensure_default_tap
+        found=0
+        for d in "$TAP_DIR"/*; do
+            [ -d "$d/pkgs" ] || continue
+            for f in "$d/pkgs"/*.pkg; do
+                [ -f "$f" ] || continue
+                if grep -iq "$q" "$f"; then
+                    parse_pkg_file "$f"
+                    st="available"
+                    if [ -x "$PREFIX/$P_NAME" ]; then st="installed"; fi
+                    printf "%-10s %-11s %s (%s)\n" "$P_NAME" "$st" "$P_DESC" "$P_REPO"
+                    found=1
+                fi
+            done
+        done
+        [ "$found" -eq 1 ] || echo "No packages matching '$q'."
         exit 0
         ;;
     info)
         shift
         target="${1:-}"
         [ -n "$target" ] || { echo "usage: krwg info <name>" >&2; exit 1; }
-        row="$(lookup_pkg "$target")"
-        [ -n "$row" ] || { echo "krwg: unknown package '$target'" >&2; exit 1; }
-        IFS='|' read -r nm repo desc lang bspec <<EOF
-$row
-EOF
+        mf="$(find_pkg_manifest "$target" || true)"
+        [ -n "$mf" ] || { echo "krwg: unknown package '$target'" >&2; exit 1; }
+        parse_pkg_file "$mf"
         st="not installed"
-        if [ -x "$PREFIX/$nm" ]; then st="installed ($PREFIX/$nm)"; fi
-        echo "Name   : $nm"
-        echo "Lang   : $lang"
-        echo "Status : $st"
-        echo "Repo   : $repo"
-        echo "Build  : $bspec"
-        echo "Desc   : $desc"
+        if [ -x "$PREFIX/$P_NAME" ]; then st="installed ($PREFIX/$P_NAME)"; fi
+        echo "Name    : $P_NAME"
+        echo "Version : ${P_VER:--}"
+        echo "Lang    : $P_LANG"
+        echo "Author  : ${P_AUTHOR:--}"
+        echo "License : ${P_LIC:--}"
+        echo "Status  : $st"
+        echo "Repo    : $P_REPO"
+        echo "Build   : $P_BUILD"
+        echo "Desc    : $P_DESC"
         exit 0
         ;;
     install|add)
         shift
         target="${1:-}"
-        [ -n "$target" ] || { echo "usage: krwg install <name|git-url>" >&2; exit 1; }
+        [ -n "$target" ] || { echo "usage: krwg install <name|owner/repo/pkg|git-url>" >&2; exit 1; }
         case "$target" in
             http://*|https://*|git@*)
                 nm="$(basename "$target" .git)"
                 build_and_install_repo "$nm" "$target" "auto"
                 ;;
             *)
-                row="$(lookup_pkg "$target")"
-                [ -n "$row" ] || { echo "krwg: package '$target' not found in registry (try 'krwg list')" >&2; exit 1; }
-                IFS='|' read -r nm repo desc lang bspec <<EOF
-$row
-EOF
-                build_and_install_repo "$nm" "$repo" "$bspec"
+                mf="$(find_pkg_manifest "$target" || true)"
+                [ -n "$mf" ] || { echo "krwg: package '$target' not found (try 'krwg list')" >&2; exit 1; }
+                parse_pkg_file "$mf"
+                build_and_install_repo "$P_NAME" "$P_REPO" "$P_BUILD"
                 ;;
         esac
         exit 0
         ;;
     update|upgrade)
         shift
-        refresh_registry
+        ensure_default_tap
+        for d in "$TAP_DIR"/*; do
+            [ -d "$d/.git" ] || continue
+            git -C "$d" pull --ff-only --quiet || true
+        done
         target="${1:-}"
         if [ -n "$target" ]; then
-            row="$(lookup_pkg "$target")"
-            [ -n "$row" ] || { echo "krwg: unknown package '$target'" >&2; exit 1; }
-            IFS='|' read -r nm repo desc lang bspec <<EOF
-$row
-EOF
-            build_and_install_repo "$nm" "$repo" "$bspec"
+            mf="$(find_pkg_manifest "$target" || true)"
+            [ -n "$mf" ] || { echo "krwg: unknown package '$target'" >&2; exit 1; }
+            parse_pkg_file "$mf"
+            build_and_install_repo "$P_NAME" "$P_REPO" "$P_BUILD"
         else
-            found=0
-            load_registry | grep -v '^#' | grep -v '^$' | while IFS='|' read -r nm repo desc lang bspec; do
-                if [ -x "$PREFIX/$nm" ] && [ -d "$PKG_DIR/$nm/.git" ]; then
-                    found=1
-                    build_and_install_repo "$nm" "$repo" "$bspec"
-                fi
+            for d in "$TAP_DIR"/*; do
+                [ -d "$d/pkgs" ] || continue
+                for f in "$d/pkgs"/*.pkg; do
+                    [ -f "$f" ] || continue
+                    parse_pkg_file "$f"
+                    if [ -x "$PREFIX/$P_NAME" ] && [ -d "$PKG_DIR/$P_NAME/.git" ]; then
+                        build_and_install_repo "$P_NAME" "$P_REPO" "$P_BUILD"
+                    fi
+                done
             done
         fi
         exit 0
