@@ -98,6 +98,29 @@ build_and_install_repo() {
     repo="$2"
     build_spec="$3"
     mkdir -p "$PREFIX" "$PKG_DIR"
+    # Fast path: try prebuilt GitHub release binary if available (no wangc/cc required!)
+    case "$repo" in
+        https://github.com/*)
+            os_name="$(uname -s | tr '[:upper:]' '[:lower:]')"
+            arch_name="$(uname -m)"
+            case "$os_name-$arch_name" in
+                darwin-arm64)  asset="${name}-macos-arm64" ;;
+                linux-x86_64)  asset="${name}-linux-x86_64" ;;
+                linux-aarch64) asset="${name}-linux-arm64" ;;
+                *)             asset="" ;;
+            esac
+            if [ -n "$asset" ]; then
+                rel_url="${repo%.git}/releases/latest/download/${asset}"
+                if curl -fsSL --max-time 15 "$rel_url" -o "$PREFIX/$name.tmp" 2>/dev/null; then
+                    mv "$PREFIX/$name.tmp" "$PREFIX/$name"
+                    chmod +x "$PREFIX/$name"
+                    echo "Installed prebuilt $name -> $PREFIX/$name"
+                    return 0
+                fi
+                rm -f "$PREFIX/$name.tmp"
+            fi
+            ;;
+    esac
     src_dir="$PKG_DIR/$name"
     if [ -d "$src_dir/.git" ]; then
         git -C "$src_dir" pull --ff-only --quiet || true
@@ -157,6 +180,7 @@ Tap & package commands (default tap: karawangdev/krwg-tap):
   krwg search <query>                Search packages across active taps
   krwg info <name>                   Show package manifest details
   krwg skill                         Print AI-agent SKILL.md for krwg-tap tools
+  krwg publish [name]                Generate a pkgs/<name>.pkg manifest for PR
   krwg install <name|tap/pkg|url>    Install from tap or GitHub URL
   krwg update [name]                 Update taps and rebuild package(s)
   krwg uninstall <name>              Remove installed package
@@ -229,6 +253,33 @@ fi
 
 # Package manager subcommands
 case "$cmd" in
+    publish)
+        shift
+        nm="${1:-$(basename "$(pwd)")}"
+        repo_url="$(git config --get remote.origin.url 2>/dev/null || echo "https://github.com/YOUR_USER/$nm")"
+        case "$repo_url" in
+            git@github.com:*) repo_url="https://github.com/${repo_url#git@github.com:}" ;;
+        esac
+        repo_url="${repo_url%.git}"
+        author="$(echo "$repo_url" | awk -F'/' '{print $(NF-1)}')"
+        [ -n "$author" ] || author="YOUR_USER"
+        lang="wg"
+        if find . -maxdepth 2 -name '*.kr' 2>/dev/null | grep -q .; then lang="kr"; fi
+        build="auto"
+        if [ -f "Makefile" ]; then build="make"; fi
+        cat <<EOF
+name=$nm
+repo=$repo_url
+lang=$lang
+build=$build
+version=0.1.0
+license=MIT
+author=$author
+desc=Short one-line description of $nm
+ai_hint=Use $nm -j when ...
+EOF
+        exit 0
+        ;;
     skill)
         ensure_default_tap
         render_skill() {

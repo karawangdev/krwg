@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Docs: Zero to First Tool — krwg (kw) | KarawangDev';
+const description =
+  'Panduan langkah demi langkah membuat alat CLI Wang (.wg), menguji, mempublikasikan ke karawangdev/krwg-tap, dan menyinkronkannya ke AI agent.';
+
+const step1 = `kw init --cli my-tool\ncd my-tool`;
+const step2 = `kw check --json src/main.wg\nkw test --json\nkw build --strip src/main.wg -o my-tool`;
+const step3 = `kw publish my-tool > pkgs/my-tool.pkg\nsh scripts/validate.sh`;
+const step4 = `kw tap update && kw skill sync\nkw install my-tool`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'From Zero to First Tool with krwg & Wang',
+  url: 'https://krwg.karawangdev.com/docs',
+  description,
+  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
+};
+---
+
+<BaseLayout title={title} description={description} path="/docs" structuredData={schema}>
+  <section class="hero">
+    <div class="hero-inner" style="grid-template-columns:1fr">
+      <div>
+        <span class="kicker">Hulu ke Hilir · Developer Guide</span>
+        <h1>Dari ide ke <span style="color:var(--emerald)">kw install</span> dalam 4 langkah.</h1>
+        <p class="lead">
+          Buat alat CLI native Wang (<code>.wg</code>), pastikan lolos standar AI-native
+          (<code>-h</code>, <code>-v</code>, <code>-j</code>), lalu terbitkan ke
+          <code>karawangdev/krwg-tap</code> agar bisa langsung dipakai manusia maupun AI.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. Buat proyek baru</h3>
+        <pre><code>{step1}</code></pre>
+      </div>
+      <div class="card">
+        <h3>2. Uji &amp; build biner kecil</h3>
+        <pre><code>{step2}</code></pre>
+      </div>
+      <div class="card">
+        <h3>3. Generate manifest &amp; PR ke tap</h3>
+        <pre><code>{step3}</code></pre>
+        <p class="note">Lihat <a href="https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> &amp; <a href="https://github.com/karawangdev/krwg-tap/blob/main/STANDARD.md" target="_blank" rel="noopener">STANDARD.md</a>.</p>
+      </div>
+      <div class="card">
+        <h3>4. Install &amp; sync ke AI agent</h3>
+        <pre><code>{step4}</code></pre>
+        <p class="note">Jika repo punya GitHub Release binary (<code>macos-arm64</code> / <code>linux-x86_64</code>), <code>kw install</code> otomatis mengunduh prebuilt tanpa perlu <code>cc</code>.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
