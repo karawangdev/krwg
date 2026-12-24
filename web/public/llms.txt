@@ -5,6 +5,8 @@
 - Website: https://krwg.karawangdev.com
 - Kara page: https://krwg.karawangdev.com/kara
 - Wang page: https://krwg.karawangdev.com/wang
+- Packages page: https://krwg.karawangdev.com/packages
+- Package tap: https://github.com/karawangdev/krwg-tap
 - Parent org: https://karawangdev.com
 - GitHub (krwg): https://github.com/karawangdev/krwg
 - GitHub (Wang): https://github.com/karawangdev/wang

@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Pkg {
+  name: string;
+  repo: string;
+  lang: string;
+  build: string;
+  version: string;
+  license: string;
+  author: string;
+  desc: string;
+}
+
+const localTapDir = path.resolve(process.cwd(), '..', '..', 'krwg-tap', 'pkgs');
+const ciTapDir = path.resolve(process.cwd(), '..', 'krwg-tap', 'pkgs');
+const tapDir = fs.existsSync(ciTapDir) ? ciTapDir : localTapDir;
+let packages: Pkg[] = [];
+
+if (fs.existsSync(tapDir)) {
+  const files = fs.readdirSync(tapDir).filter((f) => f.endsWith('.pkg')).sort();
+  packages = files.map((file) => {
+    const raw = fs.readFileSync(path.join(tapDir, file), 'utf-8');
+    const kv: Record<string, string> = {};
+    for (const line of raw.split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq > 0) kv[t.slice(0, eq)] = t.slice(eq + 1);
+    }
+    return {
+      name: kv.name || file.replace(/\.pkg$/, ''),
+      repo: kv.repo || '',
+      lang: kv.lang || 'wg',
+      build: kv.build || 'auto',
+      version: kv.version || '-',
+      license: kv.license || 'MIT',
+      author: kv.author || 'karawangdev',
+      desc: kv.desc || '',
+    };
+  });
+}
+
+const title = 'Packages & Tap — krwg (kw) | KarawangDev';
+const description =
+  'Daftar paket dan alat CLI resmi dari karawangdev/krwg-tap untuk Wang (.wg) dan Kara (.kr). Pasang satu perintah via kw install <nama>.';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'krwg-tap Package Registry',
+  url: 'https://krwg.karawangdev.com/packages',
+  description,
+  isPartOf: { '@type': 'WebSite', name: 'krwg — KarawangDev', url: 'https://krwg.karawangdev.com' },
+};
+---
+
+<BaseLayout title={title} description={description} path="/packages" structuredData={schema}>
+  <section class="hero">
+    <div class="hero-inner" style="grid-template-columns:1fr">
+      <div>
+        <span class="kicker">karawangdev/krwg-tap · {packages.length} packages</span>
+        <h1>Ekosistem <span style="color:var(--emerald)">krwg-tap</span>.</h1>
+        <p class="lead">
+          Pasang alat CLI Wang (<code>.wg</code>) dan Kara (<code>.kr</code>) langsung dari repositori
+          tap komunitas. Setiap paket memakai satu file manifest di <code>pkgs/&lt;nama&gt;.pkg</code> —
+          mudah di-fork dan bebas konflik Pull Request.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Daftarkan Tool</a>
+          <a class="btn" href="https://github.com/karawangdev/krwg-tap" target="_blank" rel="noopener">Buka krwg-tap</a>
+        </div>
+        <div class="install-quick">
+          <pre><code>kw tap list
+kw install mdlp</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" id="registry">
+    <h2 class="section-title">Daftar Paket ({packages.length})</h2>
+    <p class="section-sub">
+      Diambil dari manifest resmi <a href="https://github.com/karawangdev/krwg-tap/tree/main/pkgs" target="_blank" rel="noopener"><code>karawangdev/krwg-tap/pkgs</code></a>.
+    </p>
+    <div class="card">
+      <table class="cmd-table">
+        <thead>
+          <tr>
+            <th>Paket</th>
+            <th>Bahasa</th>
+            <th>Versi</th>
+            <th>Deskripsi</th>
+            <th>Perintah</th>
+          </tr>
+        </thead>
+        <tbody>
+          {packages.map((p) => (
+            <tr>
+              <td>
+                <a href={p.repo} target="_blank" rel="noopener"><code>{p.name}</code></a>
+                <div class="desc" style="font-size:0.78rem">by {p.author} · {p.license}</div>
+              </td>
+              <td><span class="tag">.{p.lang}</span></td>
+              <td><code>{p.version}</code></td>
+              <td class="desc">{p.desc}</td>
+              <td><code>kw install {p.name}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Tambah Tap Komunitas</h3>
+        <pre><code>kw tap add &lt;owner&gt;/&lt;repo&gt;
+kw install &lt;owner&gt;/&lt;repo&gt;/&lt;pkg&gt;</code></pre>
+      </div>
+      <div class="card">
+        <h3>Publikasikan Tool Sendiri</h3>
+        <p>Fork <code>karawangdev/krwg-tap</code>, tambahkan satu file <code>pkgs/nama-tool.pkg</code>, jalankan <code>sh scripts/validate.sh</code>, lalu buka Pull Request.</p>
+        <p><a href="https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Baca panduan kontribusi →</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
