@@ -1,5 +1,5 @@
 #!/bin/sh
-# kw - Unified KarawangDev entry point for Wang (.wg -> wangc) and Kara (.kr -> karac)
+# krwg (alias: kw) - Unified KarawangDev entry point for Wang (.wg -> wangc) and Kara (.kr -> karac)
 set -eu
 
 find_bin() {
@@ -18,15 +18,15 @@ KARAC="$(find_bin karac)"
 
 if [ "$#" -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ "$1" = "help" ]; then
     cat << 'EOF'
-kw - Unified KarawangDev launcher for Wang (.wg) & Kara (.kr)
+krwg (alias: kw) - Unified KarawangDev launcher for Wang (.wg) & Kara (.kr)
 
 Usage:
-  kw <cmd> <file.wg> [args...]    Dispatches to wangc (CLI & general-purpose)
-  kw <cmd> <file.kr> [args...]    Dispatches to karac (Edge AI & IoT DSL)
-  kw init --cli [dir]             Scaffold a Wang project (wangc init)
-  kw init --iot [template]        Scaffold a Kara rule (irigasi|greenhouse|plc-factory)
-  kw doctor                       Check both wangc & karac toolchains
-  kw --version                    Show installed wangc & karac versions
+  krwg <cmd> <file.wg> [args...]  Dispatches to wangc (CLI & general-purpose)
+  krwg <cmd> <file.kr> [args...]  Dispatches to karac (Edge AI & IoT DSL)
+  krwg init --cli [dir]           Scaffold a Wang project (wangc init)
+  krwg init --iot [template]      Scaffold a Kara rule (irigasi|greenhouse|plc-factory)
+  krwg doctor                     Check both wangc & karac toolchains
+  krwg --version                  Show installed wangc & karac versions
 
 Kara-only commands: sim, graph, emit-ino
 Wang-only commands: run, test, cache, lsp
@@ -100,5 +100,5 @@ if [ -f "wang.toml" ] && [ -n "$WANGC" ]; then
     exec "$WANGC" "$@"
 fi
 
-echo "kw: could not determine target (.wg or .kr) for '$cmd'. Run 'kw --help'." >&2
+echo "krwg: could not determine target (.wg or .kr) for '$cmd'. Run 'krwg --help'." >&2
 exit 1

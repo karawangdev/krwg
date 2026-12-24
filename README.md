@@ -4,9 +4,9 @@
   <sub>Unified entry point for <a href="https://github.com/karawangdev/kara"><b>Kara (<code>.kr</code>)</b></a> &amp; <a href="https://github.com/karawangdev/wang"><b>Wang (<code>.wg</code>)</b></a> by <a href="https://github.com/karawangdev">KarawangDev</a></sub>
 </p>
 
-# `kw` — KarawangDev Language Launcher
+# `krwg` (`kw`) — KarawangDev Language Launcher
 
-A tiny zero-dependency POSIX `sh` entry point that dispatches `.wg` files to **[`wangc`](https://github.com/karawangdev/wang)** and `.kr` files to **[`karac`](https://github.com/karawangdev/kara)** — keeping both compilers small, fast, and independent.
+A tiny zero-dependency POSIX `sh` entry point (usable as **`krwg`** or **`kw`**) that dispatches `.wg` files to **[`wangc`](https://github.com/karawangdev/wang)** and `.kr` files to **[`karac`](https://github.com/karawangdev/kara)** — keeping both compilers small, fast, and independent.
 
 ## Sister Languages
 
@@ -17,17 +17,19 @@ A tiny zero-dependency POSIX `sh` entry point that dispatches `.wg` files to **[
 
 ## Install
 
-One-line install for Linux & macOS (builds `wangc` + `karac` + `kw` into `~/.local/bin`, requires `cc` and `git`):
+One-line install for Linux & macOS (installs `wangc`, `karac`, `krwg`, and alias `kw` into `~/.local/bin`, requires `cc` and `git`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/karawangdev/kw/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/karawangdev/krwg/main/install.sh | sh
 ```
 
 ## Usage
 
+Both **`krwg`** and **`kw`** work identically:
+
 ```sh
-kw --version                          # show installed wangc & karac versions
-kw doctor                             # check both toolchains
+krwg --version                        # or: kw --version
+krwg doctor                           # check both toolchains
 kw check app.wg                       # -> wangc check app.wg
 kw check greenhouse.kr                # -> karac check greenhouse.kr
 kw outline --json greenhouse.kr       # -> karac outline --json greenhouse.kr

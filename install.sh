@@ -21,14 +21,15 @@ git clone --depth 1 https://github.com/karawangdev/kara.git "$TMPD/kara"
 make -C "$TMPD/kara" >/dev/null
 cp "$TMPD/kara/karac" "$PREFIX/karac"
 
-echo "==> Installing kw launcher..."
-git clone --depth 1 https://github.com/karawangdev/kw.git "$TMPD/kw"
-cp "$TMPD/kw/kw" "$PREFIX/kw"
-chmod +x "$PREFIX/wangc" "$PREFIX/karac" "$PREFIX/kw"
+echo "==> Installing krwg launcher (with 'kw' alias)..."
+git clone --depth 1 https://github.com/karawangdev/krwg.git "$TMPD/krwg"
+cp "$TMPD/krwg/krwg" "$PREFIX/krwg"
+chmod +x "$PREFIX/wangc" "$PREFIX/karac" "$PREFIX/krwg"
+ln -sf "$PREFIX/krwg" "$PREFIX/kw"
 
 echo ""
-echo "Installed to $PREFIX:"
-"$PREFIX/kw" --version
+echo "Installed to $PREFIX (commands: krwg, kw, wangc, karac):"
+"$PREFIX/krwg" --version
 case ":$PATH:" in
     *":$PREFIX:"*) ;;
     *) echo "Tip: add 'export PATH=\"$PREFIX:\$PATH\"' to your shell profile." ;;
