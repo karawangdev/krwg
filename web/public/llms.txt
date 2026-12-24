@@ -3,6 +3,8 @@
 > Official hub for **Wang (`.wg`)**, **Kara (`.kr`)**, and the unified CLI launcher **`krwg` (`kw`)**.
 
 - Website: https://krwg.karawangdev.com
+- Kara page: https://krwg.karawangdev.com/kara
+- Wang page: https://krwg.karawangdev.com/wang
 - Parent org: https://karawangdev.com
 - GitHub (krwg): https://github.com/karawangdev/krwg
 - GitHub (Wang): https://github.com/karawangdev/wang
@@ -24,6 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/karawangdev/krwg/main/install.sh | 
 ## Languages
 
 - **Wang (`.wg`, `wangc 0.1.1`)**: 100% pure-Wang self-hosted compiler for fast CLI tools and tiny native binaries (~33 KB C99, 16 KB zero-cc ARM64 Mach-O, 132 B Linux ARM64 ELF64, 166 B Linux x86_64 ELF64, 1.5 KB Windows ARM64 PE32+). AI-friendly JSON CLI (`check --json`, `outline --json`, `test --json`, `fuzz --json`, `lsp`).
+  - 20 CLI tools in `examples/`: `wcat`, `wcount`, `wcp`, `wcsv`, `wdiff`, `wdu`, `wenv`, `wfind`, `wgrep`, `whex`, `wjq`, `wlog`, `wrepo`, `wstat`, `wtail`, `wtask`, `wtodo`, `wtree`, `wuniq`, `wwhich`.
   - Reference: https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt
 - **Kara (`.kr`, `karac 1.1.1`)**: Declarative DSL for industrial automation, agriculture, and edge AI. Compiles to native C99, Arduino/ESP32 `.ino`, drop-in `kara_rules.h`, and IEC 61131-3 PLC Structured Text (`emit-st`).
   - Reference: https://raw.githubusercontent.com/karawangdev/kara/main/llms.txt

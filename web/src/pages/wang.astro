@@ -10,6 +10,29 @@ const cliCmd =
 const toolCmd =
   'kw test tests/main_test.wg\nkw outline --json src/main.wg\nkw fuzz\nkw lsp\nkw cache stats';
 
+const cliTools: { name: string; usage: string; desc: string }[] = [
+  { name: 'wcat', usage: '<file...>', desc: 'Gabungkan & cetak isi file atau stdin (mini cat).' },
+  { name: 'wcount', usage: '<file>', desc: 'Penghitung baris cepat (wc -l).' },
+  { name: 'wcp', usage: '<src> <dst>', desc: 'Salin file dengan aman (mini cp).' },
+  { name: 'wcsv', usage: '<file>', desc: 'Agregator CSV & kategori berbasis hash map + output JSON.' },
+  { name: 'wdiff', usage: '<a> <b>', desc: 'Diff file baris-per-baris dengan warna ANSI otomatis di TTY.' },
+  { name: 'wdu', usage: '[dir] [--top N]', desc: 'Ringkasan pemakaian disk per ekstensi & file terbesar.' },
+  { name: 'wenv', usage: '[.env] [--json]', desc: 'Linter perbandingan .env vs .env.example untuk CI.' },
+  { name: 'wfind', usage: '[dir]', desc: 'Pencarian & penelusuran direktori cepat (find).' },
+  { name: 'wgrep', usage: '<pat> <path>', desc: 'Grep native cepat (mmap + NEON + pthread + ANSI).' },
+  { name: 'whex', usage: '<file> [--limit N]', desc: 'Hex dump biner aman-NUL (mini xxd).' },
+  { name: 'wjq', usage: '<key.path> [file]', desc: 'Query JSON ringkas dari file atau stdin.' },
+  { name: 'wlog', usage: '<file> [--json]', desc: 'Penganalisis log Nginx/Apache CLF & JSONL.' },
+  { name: 'wrepo', usage: '[dir]', desc: 'Ringkasan kesehatan & statistik repositori.' },
+  { name: 'wstat', usage: '[file] [--top N]', desc: 'Statistik teks & frekuensi kata dengan grafik batang ASCII.' },
+  { name: 'wtail', usage: '<file> [-n N]', desc: 'Tampilkan N baris terakhir dari file (mini tail).' },
+  { name: 'wtask', usage: '<task> [--file]', desc: 'Task runner ringkas mirip just/make.' },
+  { name: 'wtodo', usage: '[dir] [--tag]', desc: 'Pemindai TODO/FIXME/HACK/XXX dengan output --json.' },
+  { name: 'wtree', usage: '[dir] [--depth N]', desc: 'Penampil pohon direktori visual.' },
+  { name: 'wuniq', usage: '[file] [--count]', desc: 'Filter & hitung baris duplikat dengan urutan terjaga.' },
+  { name: 'wwhich', usage: '<cmd...>', desc: 'Cari lokasi executable di PATH (mini which).' },
+];
+
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -77,6 +100,27 @@ const schema = {
       </div>
     </div>
     <p class="note">Angka tolok ukur dan metodologi lengkap ada di bagian <a href="/#benchmarks">Benchmark beranda</a> dan <code>llms.txt</code> Wang.</p>
+  </section>
+
+  <section class="container" id="tools">
+    <h2 class="section-title">20 Alat CLI Bawaan (<code>examples/</code>)</h2>
+    <p class="section-sub">Semua ditulis dengan Wang (<code>.wg</code>) dan dikompilasi ke biner native kecil sekali jalan.</p>
+    <div class="card">
+      <table class="cmd-table">
+        <tbody>
+          {cliTools.map((t) => (
+            <tr>
+              <td><code>{t.name}</code> <span class="desc">{t.usage}</span></td>
+              <td class="desc">{t.desc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Lihat kode sumber lengkapnya di{' '}
+      <a href="https://github.com/karawangdev/wang/tree/main/examples" target="_blank" rel="noopener">github.com/karawangdev/wang/tree/main/examples</a>.
+    </p>
   </section>
 
   <section class="container">
