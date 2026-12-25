@@ -73,15 +73,15 @@ const schema = {
     <div class="grid-3">
       <div class="card">
         <h3>Bahasa &amp; keamanan</h3>
-        <p>Struct, enum &amp; enum ber-tag (<code>Result</code>/<code>Option</code>), <code>match</code> ekshaustif, <code>?</code>, <code>defer</code>, pemeriksaan bounds array, serta pembagian/modulo aman.</p>
+        <p>Struct, enum &amp; enum ber-tag (<code>Result</code>/<code>Option</code>), <code>match</code> ekshaustif, <code>?</code>, <code>defer</code>, <code>extern fn</code> FFI ke C/GPU, pemeriksaan bounds array, serta pembagian/modulo aman.</p>
       </div>
       <div class="card">
         <h3>Performa &amp; biner</h3>
         <p>Biner ~33 KB via C99; emisi Mach-O ARM64 16 KB tanpa compiler C. Stdlib memakai <code>mmap</code>, NEON, dan <code>pthread</code>; <code>fib(40)</code> setara C/Rust.</p>
       </div>
       <div class="card">
-        <h3>Tooling ramah AI</h3>
-        <p>Diagnostik &amp; outline <code>--json</code>, test runner, fuzz &amp; shrinker, <code>lsp</code>, formatter, cache build persisten, dan <code>init --cli</code>.</p>
+        <h3>Tooling ramah AI &amp; UI</h3>
+        <p>Diagnostik &amp; outline <code>--json</code>, test runner, fuzz &amp; shrinker, <code>lsp</code>, formatter, cache build persisten, serta ekosistem UI native <code>wview</code> (69 KB), <code>wgpu</code> (34 KB), dan <code>wterm</code> (71 KB).</p>
       </div>
     </div>
   </section>
