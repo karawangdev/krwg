@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import contribs from '../data/contributors.json';
+
+const totalCommits = contribs.members.reduce((sum, m) => sum + m.total_commits, 0);
+const tracks = [
+  {
+    area: 'Wang compiler & std/',
+    repo: 'karawangdev/wang',
+    url: 'https://github.com/karawangdev/wang',
+    how: 'Branch off nekat, run make bootstrap and make test-ir (82/82 parity), then open a PR.',
+  },
+  {
+    area: 'Kara IoT & PLC targets',
+    repo: 'karawangdev/kara',
+    url: 'https://github.com/karawangdev/kara',
+    how: 'Improve rule parsing, deterministic simulator checks, Arduino C++, or IEC 61131-3 ST emitters.',
+  },
+  {
+    area: 'Publish a library to Silo',
+    repo: 'karawangdev/silo',
+    url: 'https://github.com/karawangdev/silo/blob/main/CONTRIBUTING.md',
+    how: 'Tag a release, add packages/<name>.toml, run sh scripts/validate.sh, open a PR.',
+  },
+  {
+    area: 'Publish a tool or app to krwg-tap',
+    repo: 'karawangdev/krwg-tap',
+    url: 'https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md',
+    how: 'Add pkgs/<name>.pkg with kind & category, run sh scripts/validate.sh, open a PR.',
+  },
+  {
+    area: 'Unified web, docs & bugs',
+    repo: 'karawangdev/krwg',
+    url: 'https://github.com/karawangdev/krwg/issues',
+    how: 'Report compiler bugs, improve documentation, or submit benchmark reproductions.',
+  },
+];
+---
+<BaseLayout
+  title="Community &amp; Contributors: KarawangDev"
+  description="Meet the real contributors behind Wang, Kara, krwg, Silo, and krwg-tap, and learn how to submit your first pull request."
+  current="community"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Built and developed by the KarawangDev community.</h1>
+      <p class="lede">
+        Every commit count below comes directly from GitHub across {contribs.repos.length} core repositories (snapshot {contribs.updated}). No invented avatars, no placeholder names.
+      </p>
+    </div>
+  </section>
+
+  <section class="section community-band" style="padding-top:40px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Contributors ({contribs.members.length}).</h2>
+          <p class="section-lede">Total verified commits across {contribs.repos.length} core repositories: <strong style="color:var(--amber);font-family:var(--font-mono);">{totalCommits}</strong>.</p>
+        </div>
+      </div>
+
+      <div class="contrib-ledger">
+        {contribs.members.map((m) => (
+          <div class="contrib-row">
+            <div class="contrib-person">
+              <img class="contrib-avatar" src={m.avatar_url} alt={`${m.login} avatar`} width="52" height="52">
+              <div>
+                <a class="contrib-handle" href={m.html_url}>@{m.login}</a>
+                <span class="contrib-role">Core contributor &middot; {Object.keys(m.repos).length} repositories</span>
+              </div>
+            </div>
+            <div class="contrib-repos">
+              {Object.entries(m.repos)
+                .sort((a, b) => Number(b[1]) - Number(a[1]))
+                .map(([repo, count]) => (
+                  <a class="repo-chip" href={`https://github.com/karawangdev/${repo}/commits`}>
+                    <span>{repo}</span>
+                    <strong>{count}</strong>
+                  </a>
+                ))}
+            </div>
+            <div class="contrib-total">
+              <div class="contrib-total-num">{m.total_commits}</div>
+              <div class="contrib-total-lbl">verified commits</div>
+            </div>
+          </div>
+        ))}
+        <div class="contrib-open-slot">
+          <span>Open slot: every merged PR automatically appears here after the next contributor sync.</span>
+          <a class="btn btn-secondary" href="https://github.com/karawangdev">Visit GitHub org</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>How to contribute.</h2>
+          <p class="section-lede">Pick a repository below. Small, well-tested pull requests are merged fastest.</p>
+        </div>
+      </div>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Repository</th>
+              <th>Workflow</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tracks.map((t) => (
+              <tr>
+                <td><strong>{t.area}</strong></td>
+                <td class="num"><a href={t.url} style="color:var(--teal);">{t.repo}</a></td>
+                <td>{t.how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

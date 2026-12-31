@@ -1,77 +1,90 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const title = 'AI Agents & Benchmarks — krwg (kw) | KarawangDev';
-const description =
-  'Gunakan tools native Wang (.wg) dari krwg-tap sebagai pengganti script Python/Node sekali pakai untuk menghemat waktu, RAM, dan token AI.';
-
-const setupCmd = `kw install --preset ai\nkw skill sync`;
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'TechArticle',
-  headline: 'AI Agents & Benchmarks — krwg-tap Native CLI Tools',
-  url: 'https://krwg.karawangdev.com/ai',
-  description,
-  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
-};
 ---
+<BaseLayout
+  title="AI Agents & Benchmarks: krwg Native CLI Tools"
+  description="Replace throwaway Python and Node scripts in AI coding agents with small pure-Wang native binaries from krwg-tap."
+  current="docs"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Small native CLI tools for AI coding agents.</h1>
+      <p class="lede">
+        Install pure-Wang binaries (<code>33 to 51 KB</code>, startup <code>2 to 5 ms</code>) in one command, then sync <code>SKILL.md</code> so coding agents call native tools instead of spawning Python for routine file, search, checksum, and JSON tasks.
+      </p>
+      <div class="hero-install" style="max-width:440px;">
+        <pre tabindex="0"><code id="ai-setup-cmd">kw install --preset ai &amp;&amp; kw skill sync</code></pre>
+        <button class="copy-btn" type="button" data-copy-target="ai-setup-cmd">Copy</button>
+      </div>
+    </div>
+  </section>
 
-<BaseLayout title={title} description={description} path="/ai" structuredData={schema}>
-  <section class="hero">
-    <div class="hero-inner" style="grid-template-columns:1fr">
-      <div>
-        <span class="kicker">AI-Native CLI · Zero Python Overhead</span>
-        <h1>Hemat waktu, RAM &amp; token dengan <span style="color:var(--emerald)">krwg</span>.</h1>
-        <p class="lead">
-          Pasang bundel tools native Wang (<code>33–51 KB</code>, startup <code>2–5 ms</code>)
-          sekali perintah, lalu sinkronkan <code>SKILL.md</code> otomatis agar agen AI kamu
-          memilih binary native dibanding menulis script Python sekali pakai.
-        </p>
-        <div class="install-quick">
-          <pre><code>{setupCmd}</code></pre>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Measured repository audit (5 tasks, Apple Silicon).</h2>
+          <p class="section-lede">Real measurement across directory tree, text search, line count, checksum, and JSON query.</p>
         </div>
       </div>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Python one-liners</th>
+              <th>krwg native tools</th>
+              <th>Measured difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Wall time (5 tasks)</strong></td>
+              <td class="num">94.93 ms</td>
+              <td class="num" style="color:var(--teal);">26.15 ms</td>
+              <td class="num" style="color:var(--amber);">3.6x faster</td>
+            </tr>
+            <tr>
+              <td><strong>Peak RAM</strong></td>
+              <td class="num">12.92 MB</td>
+              <td class="num" style="color:var(--teal);">3.31 MB</td>
+              <td class="num" style="color:var(--amber);">3.9x lower</td>
+            </tr>
+            <tr>
+              <td><strong>mdlp vs yt-dlp binary size</strong></td>
+              <td class="num">36.2 MB (yt-dlp)</td>
+              <td class="num" style="color:var(--teal);">50.8 KB (mdlp)</td>
+              <td class="num" style="color:var(--amber);">713x smaller</td>
+            </tr>
+            <tr>
+              <td><strong>mdlp vs yt-dlp download (jNQXAC9IVRw)</strong></td>
+              <td class="num">5,598 ms / 85.55 MB</td>
+              <td class="num" style="color:var(--teal);">334 ms / 4.55 MB</td>
+              <td class="num" style="color:var(--amber);">16.8x faster / 18.8x less RAM</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section class="container">
-    <h2 class="section-title">Studi Kasus Nyata: 1× Audit Repo (5 Tugas)</h2>
-    <p class="section-sub">
-      Diukur langsung di Apple Silicon macOS: tree repo, search teks, hitung baris, checksum, dan query JSON.
-    </p>
-    <div class="bench">
-      <div class="stat">
-        <div class="num">3.6×</div>
-        <div class="lbl">Waktu turun dari 94.93 ms → 26.15 ms</div>
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Universal SKILL.md integration.</h2>
+          <p class="section-lede">Works with Antigravity, Claude Code, Codex, Cursor, Cline, and GitHub Copilot instructions.</p>
+        </div>
       </div>
-      <div class="stat">
-        <div class="num gold">3.9×</div>
-        <div class="lbl">Peak RAM turun dari 12.92 MB → 3.31 MB</div>
-      </div>
-      <div class="stat">
-        <div class="num">~60%</div>
-        <div class="lbl">Token perintah AI lebih ringkas (1 baris vs script Python)</div>
-      </div>
-    </div>
-  </section>
 
-  <section class="container">
-    <div class="grid-2">
-      <div class="card">
-        <h3><code>mdlp</code> vs <code>yt-dlp</code> (YouTube)</h3>
-        <ul>
-          <li>Ukuran biner: <strong>50.8 KB</strong> vs 36.2 MB</li>
-          <li>Download <code>jNQXAC9IVRw</code>: <strong>334 ms</strong> vs 5,598 ms</li>
-          <li>Peak RAM: <strong>4.55 MB</strong> vs 85.55 MB (18.8× lebih hemat)</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Dipakai di Semua Harness AI</h3>
-        <p>
-          Format <code>SKILL.md</code> universal — cocok untuk Antigravity, Claude Code, Codex,
-          Cursor, Cline, dan GitHub Copilot (<code>AGENTS.md</code> / <code>.cursorrules</code>).
-        </p>
-        <pre><code>kw skill sync /path/ke/skills/krwg-tools</code></pre>
+      <div class="hero-install" style="max-width:540px;">
+        <pre tabindex="0"><code id="ai-skill-cmd">kw skill sync /path/to/skills/krwg-tools</code></pre>
+        <button class="copy-btn" type="button" data-copy-target="ai-skill-cmd">Copy</button>
       </div>
     </div>
   </section>

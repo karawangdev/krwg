@@ -6,6 +6,7 @@
   "description": "Official landing page for krwg (kw), Wang (.wg), and Kara (.kr) — krwg.karawangdev.com",
   "homepage": "https://krwg.karawangdev.com",
   "scripts": {
+    "sync": "node scripts/sync-data.mjs",
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "npx wrangler pages dev ./dist",

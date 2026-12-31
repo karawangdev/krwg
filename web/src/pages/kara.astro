@@ -1,93 +1,96 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import versions from '../data/versions.json';
+import pkgs from '../data/krwg-tap.json';
 
-const title = 'Kara (.kr) — DSL Otomasi Industri, Pertanian & Edge AI | KarawangDev';
-const description =
-  'Kara (.kr, karac) adalah bahasa deklaratif untuk otomasi industri, pertanian, dan edge AI. Kompilasi ke C99, Arduino/ESP32 (.ino), kara_rules.h, dan IEC 61131-3 PLC Structured Text; dijalankan lewat krwg/kw.';
-
-const iotCmd =
-  'kw init --iot greenhouse\nkw build greenhouse.kr -o gh\nkw sim greenhouse.kr';
-const emitCmd =
-  'kw emit-ino greenhouse.kr\nkw emit-st greenhouse.kr\n./gh 20 0.92 --json --loop 5 | kw run examples/e2e_telemetry.wg';
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Kara (.kr) — KarawangDev DSL',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Linux, macOS, Arduino/ESP32, IEC 61131-3 PLC',
-  url: 'https://krwg.karawangdev.com/kara',
-  downloadUrl: 'https://github.com/karawangdev/kara',
-  description:
-    'Declarative DSL for industrial automation, agriculture and edge AI; compiles to C99, Arduino/ESP32, kara_rules.h and IEC 61131-3 Structured Text.',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
-};
+const karaPkgs = pkgs.filter((p) => p.lang === 'kr');
 ---
+<BaseLayout
+  title={`Kara (.kr) v${versions.kara}: IoT and PLC rule language`}
+  description={`Kara (.kr) compiles readable deterministic automation rules to ESP32/Arduino C++ and IEC 61131-3 PLC Structured Text.`}
+  current="kara"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div style="margin-bottom:16px;">
+        <img src="/assets/kara-logo.svg" alt="Kara" width="180" height="44" style="height:40px;width:auto;">
+      </div>
+      <h1>Deterministic automation rules.<br>Compiles to ESP32 and PLC.</h1>
+      <p class="lede">
+        Kara (<code>.kr</code>) v{versions.kara} lets engineers write readable sensor, actuator, and failsafe logic once, simulate it offline, and emit clean Arduino C++ (<code>.ino</code>) or IEC 61131-3 Structured Text for industrial PLCs.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/docs">Install via krwg</a>
+        <a class="btn btn-secondary" href="https://github.com/karawangdev/kara">Source on GitHub</a>
+      </div>
+    </div>
+  </section>
 
-<BaseLayout title={title} description={description} path="/kara" structuredData={schema}>
-  <section class="hero">
-    <div class="hero-inner" style="grid-template-columns:1fr">
-      <div>
-        <span class="kicker">KarawangDev · .kr · karac</span>
-        <h1>Kara — DSL deklaratif untuk <span style="color:var(--emerald)">industri, pertanian &amp; edge AI</span>.</h1>
-        <p class="lead">
-          Aturan dibaca seperti konfigurasi, namun dikompilasi menjadi kode native yang ringan,
-          tanpa runtime berat. Kara menangani sensor, aktuator, irigasi, rumah kaca, dan PLC;
-          telemetrinya dapat disalurkan ke monitor Wang di sisi host.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="/#install">Pasang krwg</a>
-          <a class="btn" href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">GitHub Kara</a>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Templates shipped in krwg-tap.</h2>
+          <p class="section-lede">Ready-to-simulate automation rule packages maintained by KarawangDev.</p>
         </div>
       </div>
+
+      <div class="pkg-list">
+        {karaPkgs.map((pkg) => (
+          <div class="pkg-row">
+            <div>
+              <a class="pkg-name" href={pkg.repo}>{pkg.name}</a>
+              <div class="pkg-meta">
+                <span class="pkg-kind">{pkg.kind}</span>
+                <span>{pkg.category}</span>
+                <span>{pkg.license}</span>
+              </div>
+            </div>
+            <div>
+              <p class="pkg-desc">{pkg.desc}</p>
+              {pkg.ai_hint && <p class="pkg-hint">{pkg.ai_hint}</p>}
+            </div>
+            <div class="pkg-install">
+              <code>kw install {pkg.name}</code>
+              <button class="copy-sm" type="button" data-copy-text={`kw install ${pkg.name}`}>Copy</button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="container">
-    <h2 class="section-title">Kompilasi ke target perangkat nyata</h2>
-    <p class="section-sub">Satu sumber <code>.kr</code>, banyak keluaran: dari biner C99 untuk host sampai firmware mikrokontroler dan standar PLC industri.</p>
-    <div class="grid-3">
-      <div class="card">
-        <h3>C99 &amp; kara_rules.h</h3>
-        <p>Kode C99 native dan header aturan drop-in untuk integrasi langsung di proyek C/C++.</p>
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Compilation targets.</h2>
+        </div>
       </div>
-      <div class="card">
-        <h3>Arduino / ESP32</h3>
-        <p>Emit sketch <code>.ino</code> untuk mikrokontroler dan gateway edge di lapangan.</p>
+      <div class="eco-grid-3">
+        <div class="eco-cell">
+          <span class="eco-cell-tag eco-cell-tag--teal">simulate</span>
+          <h3>Offline Simulator</h3>
+          <p>Run sensor sweeps and verify failsafe states deterministically with JSON output before touching hardware.</p>
+          <code class="inline-cmd">kw sim --json rule.kr</code>
+        </div>
+        <div class="eco-cell">
+          <span class="eco-cell-tag">emit-ino</span>
+          <h3>ESP32 / Arduino</h3>
+          <p>Generates readable, allocation-free C++ sketches for DHT22, BME280, relay, and moisture sensors.</p>
+          <code class="inline-cmd">kw emit-ino rule.kr</code>
+        </div>
+        <div class="eco-cell">
+          <span class="eco-cell-tag eco-cell-tag--sage">emit-st</span>
+          <h3>IEC 61131-3 PLC ST</h3>
+          <p>Emits Structured Text compatible with standard industrial PLC toolchains.</p>
+          <code class="inline-cmd">kw emit-st rule.kr</code>
+        </div>
       </div>
-      <div class="card">
-        <h3>IEC 61131-3 ST</h3>
-        <p>Structured Text untuk PLC melalui perintah <code>emit-st</code>, selaras otomasi pabrik.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="container">
-    <h2 class="section-title">Perintah &amp; alur kerja</h2>
-    <p class="section-sub">Perintah khusus Kara — <code>sim</code>, <code>graph</code>, <code>emit-ino</code>, <code>emit-st</code> — diteruskan oleh <code>krwg</code> ke <code>karac</code>.</p>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Buat, bangun, simulasi</h3>
-        <pre><code>{iotCmd}</code></pre>
-      </div>
-      <div class="card">
-        <h3>Emit target &amp; telemetri ke Wang</h3>
-        <pre><code>{emitCmd}</code></pre>
-      </div>
-    </div>
-    <p class="note">Template siap pakai: <code>irigasi</code>, <code>greenhouse</code>, dan <code>plc-factory</code>. Baris terakhir menyalurkan JSON telemetri dari aturan Kara ke monitor CLI Wang.</p>
-  </section>
-
-  <section class="container">
-    <div class="card">
-      <h3>Jelajahi lebih lanjut</h3>
-      <p>
-        <a href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">github.com/karawangdev/kara</a>
-        {' · '}
-        <a href="https://raw.githubusercontent.com/karawangdev/kara/main/llms.txt" target="_blank" rel="noopener">llms.txt Kara</a>
-      </p>
-      <p><a href="/">← Kembali ke beranda krwg</a>{' · '}<a href="/wang">Buka halaman Wang →</a></p>
     </div>
   </section>
 </BaseLayout>

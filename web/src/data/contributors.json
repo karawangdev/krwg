@@ -1,0 +1,31 @@
+{
+  "repos": [
+    "wang",
+    "kara",
+    "krwg",
+    "krwg-tap",
+    "silo",
+    "wgpu",
+    "wview",
+    "numbawang"
+  ],
+  "updated": "2026-12-31",
+  "members": [
+    {
+      "login": "madnaen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/145246990?v=4",
+      "html_url": "https://github.com/madnaen",
+      "total_commits": 640,
+      "repos": {
+        "wang": 340,
+        "kara": 27,
+        "krwg": 23,
+        "krwg-tap": 21,
+        "silo": 1,
+        "wgpu": 6,
+        "wview": 32,
+        "numbawang": 190
+      }
+    }
+  ]
+}

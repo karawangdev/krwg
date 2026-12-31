@@ -1,54 +1,73 @@
-# krwg (kw) — KarawangDev Language Ecosystem
+# Wang (.wg) v0.1.130 — AI Reference
 
-> Official hub for **Wang (`.wg`)**, **Kara (`.kr`)**, and the unified CLI launcher **`krwg` (`kw`)**.
+> Offline-first compiled language: Wang -> C99 -> native binary via `wangc`.
+> Token-efficient by design: minimal syntax, type inference, selective runtime, JSON diagnostics.
 
-- Website: https://krwg.karawangdev.com
-- Kara page: https://krwg.karawangdev.com/kara
-- Wang page: https://krwg.karawangdev.com/wang
-- Packages page: https://krwg.karawangdev.com/packages
-- Package tap: https://github.com/karawangdev/krwg-tap
-- Parent org: https://karawangdev.com
-- GitHub (krwg): https://github.com/karawangdev/krwg
-- GitHub (Wang): https://github.com/karawangdev/wang
-- GitHub (Kara): https://github.com/karawangdev/kara
-- Homebrew Tap: https://github.com/karawangdev/homebrew-tap
+## CLI
+- `wangc init [dir]` — scaffold `wang.toml`, `src/main.wg`, `tests/main_test.wg`
+- `wangc check --json [file.wg]` — type-check; stdout JSON `{"ok":bool,"file":str,"diagnostics":[{"code","file","line","col","message","hint"}]}` (exit 0/1)
+- `wangc outline [--json] [--symbol <name>] [file.wg]` — compact signature map (`struct`/`enum`/`fn`, `file`+`line`, zero bodies)
+- `wangc cache [stats|clean]` — inspect or clear persistent `~/.cache/wang` build cache
+- `wangc run [file.wg] [args...]` — compile & run (uses `wang.toml` entry if omitted)
+- `wangc build [--strip] [file.wg] -o <out>` — compile native binary (`cc -O3`, optional `strip`)
+- `wangc test [--json] [file.wg]` — run all `fn test_*()` (with `--json`, outputs `{ok,file,passed,failed,tests:[{name,ok,message}]}`)
+- `wangc fmt [--check|--stdout|--stdin] [path]` — canonical formatter for a `.wg` file, directory recursively, or stdin (4-space indent)
+- `wangc emit-c [file.wg]` — print generated C99
+- `wangc doctor` — check `cc` and `git`
+- `wangc lsp` — minimal stdio JSON-RPC LSP (`publishDiagnostics`, `hover`, `documentSymbol`, `completion`)
 
-## Install
+## Types
+- Primitives: `i64` (alias `int`, `map`), `f64` (alias `float`), `bool`, `str`, `void`
+- Arrays: `[T]` (e.g. `[i64]`, `[str]`, `[Point]`) — bounds-checked on read & write
+- User types: `struct Name { field: T }`, `enum Name { A, B }`, tagged `enum Res { Ok(T), Err(str) }`, `impl Name { fn m(self) -> T { ... } fn new(...) -> Name { ... } }` (`obj.m()` / `Name::new()`)
 
-```sh
-brew install karawangdev/tap/krwg
+## Syntax (Minimal)
+- Comments: `// line` and `/* block */`
+- Imports: `import "./mod.wg"` (realpath dedup, cycle-safe)
+- Vars: `let x = 1` (immutable), `var y = 2` (mutable); optional `: T`
+- Assign: `y = 3`, `y += 1`, `y -= 1`, `y *= 2`, `y /= 2`, `y %= 2`, `p.x += 1`, `arr[0] += 1`, `s += "!"`
+- Functions: `fn add(a: i64, b: i64) -> i64 { a + b }` (untyped params default `i64`; implicit return on trailing expr/`match`; return type inferred from first `return` if omitted)
+- Entry/Tests: `fn main() { ... }`, `fn test_name() { assert(cond, "msg") }`
+- Control flow: `if cond { ... } else if cond { ... } else { ... }` (also expression: `let x = if ok { a } else { b }`), `if let .Some(v) = expr { ... } else { ... }`, `while cond { ... }`, `for i in 0..n { ... }`, `for x in arr { ... }`, `defer stmt` (runs on block exit, `break`, `continue`, `return`, `?`), `break`, `continue`
+- Enums/match/`?`: `let s = Status::Ok`, `let r = Res::Ok(v)`; `let x = match r { .Ok(v) => v, .Err(_) => 0 }` (`.Variant` infers scrutinee enum); `let v = parse(s)?` (propagates `Err`/`None`)
+- Strings: `"hi\n\t\"\\\0\x1b"`; interpolation `f"n={x} ok={flag}"` (`{{`/`}}` literal braces); slices `s[a..b]`, `s[a..]`, `s[..b]`; concat `+`/`+=`; pipe `x |> fn`
+- Struct lit: `Point { x: 1, y: 2 }` or shorthand `Point { x, y }` (not directly after `if`/`while`/`for`/`match` condition)
+- Array lit: `[1, 2, 3]`, empty typed `var xs: [i64] = []`
+
+## Built-ins
+- Core/IO: `print(i64|f64|bool|str)`, `eprint(i64|f64|bool|str)`, `read_line()->str`, `sleep_ms(i64)`, `embed_file("path")->str` (text, no NUL), `embed_bytes("path")->[i64]` (binary/NUL-safe), `fs_temp_path(str)->str`, `print_num(i64)`, `assert(bool, str)`, `len(str|[T])->i64`, `push(var [T], T)`, `pop(var [T])->T`
+- CLI/OS: `args_count()->i64`, `arg(i64)->str`, `arg_has(flag)->bool`, `arg_val(flag, def)->str`, `args_pos()->[str]`, `is_tty_stdout()->bool`, `is_tty_stdin()->bool`, `read_all_stdin()->str`, `term_width()->i64`, `env_get(str)->str`, `env_set(k, v)->bool`, `fs_home()->str`, `time_ms()->i64`, `os_exit(i64)`, `proc_exec([str])->str` (no shell), `proc_last_code()->i64`, `proc_status([str])->i64` (exit code, no shell), `proc_run(str)->str` (shell `/bin/sh -c`)
+- FS/Path: `fs_cwd()->str`, `fs_size(str)->i64`, `fs_read_bytes(str)->[i64]`, `fs_write_bytes(str, [i64])->bool`, `path_join(a, b)->str`, `path_dir(p)->str`, `path_base(p)->str`, `path_ext(p)->str`, `glob_match(pat, s)->bool`, `fs_exists(str)->bool`, `fs_is_dir(str)->bool`, `fs_mkdir(str)->bool`, `fs_remove(str)->bool`, `fs_read(str)->str`, `fs_read_lines(str)->[str]` (pure), `fs_write(str, str)->bool`, `fs_write_lines(str, [str])->bool`, `fs_append(str, str)->bool`, `fs_count_lines(str)->i64` (pure), `fs_find_files(str)->[str]` (pure), `fs_find_dir(str)->i64` (streams stdout)
+- Str/Sort: `str_len(str)->i64`, `str_byte(str, i64)->i64`, `str_contains(str, str)->bool`, `str_index_of(str, str)->i64`, `str_starts_with(str, str)->bool`, `str_ends_with(str, str)->bool`, `str_trim(str)->str`, `str_upper(str)->str`, `str_lower(str)->str`, `str_replace(str, str, str)->str`, `str_repeat(str, i64)->str`, `str_pad_left(str, i64)->str`, `str_pad_right(str, i64)->str`, `str_split(str, str)->[str]`, `str_join([str], str)->str`, `str_sub(str, i64, i64)->str`, `sort_str([str])->[str]`, `sort_i64([i64])->[i64]`
+- Convert/Parse: `i64_to_str(i64)->str`, `f64_to_str(f64)->str`, `str_to_i64(str)->i64`, `str_to_f64(str)->f64`, `str_is_i64(str)->bool`, `str_is_f64(str)->bool`
+- Map: `map_new()->i64`, `map_set_str(id, k, v)`, `map_get_str(id, k)->str`, `map_set_i64(id, k, v)`, `map_get_i64(id, k)->i64`, `map_get_or(id, k, def)->i64`, `map_inc(id, k)->i64`, `map_has(id, k)->bool`, `map_del(id, k)->bool`, `map_len(id)->i64`, `map_keys(id)->[str]`
+- JSON: `json_get(json, key)->str` (nesting/escape-aware), `json_escape(str)->str`, `json_quote(str)->str`
+- Search: `wgrep_file(path, pat)->i64`, `wgrep_dir(dir, pat)->i64`, `wgrep_auto(target, pat)->i64`
+
+## Diagnostics
+- `W0102` invalid string literal or `\xNN` escape
+- `W0103` unexpected character or unterminated `/* */` comment
+- `W0201` syntax / parse error
+- `W0202` cannot resolve imported module or missing input file
+- `W0301` type mismatch
+- `W0302` undefined symbol / type / variant / missing `main`
+- `W0303` duplicate declaration or wrong argument count
+- `W0304` mutating immutable `let` (incl. `push` / `+=`), or `break`/`continue` outside loop
+- `W0305` non-exhaustive `match` on enum (add missing variant or `_`)
+- `W0306` non-`void` function does not return on all control paths
+
+## Quick Example
+```wang
+fn sum(xs: [i64]) -> i64 {
+    var total = 0
+    for x in xs {
+        total += x
+    }
+    return total
+}
+
+fn main() {
+    let files = fs_find_files("src")
+    print(f"files={len(files)} sum={sum([10, 20, 30])}")
+}
 ```
-
-Or via curl (Linux & macOS, requires `cc` and `git`):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/karawangdev/krwg/main/install.sh | sh
-```
-
-## Languages
-
-- **Wang (`.wg`, `wangc 0.1.1`)**: 100% pure-Wang self-hosted compiler for fast CLI tools and tiny native binaries (~33 KB C99, 16 KB zero-cc ARM64 Mach-O, 132 B Linux ARM64 ELF64, 166 B Linux x86_64 ELF64, 1.5 KB Windows ARM64 PE32+). AI-friendly JSON CLI (`check --json`, `outline --json`, `test --json`, `fuzz --json`, `lsp`).
-  - 20 CLI tools in `examples/`: `wcat`, `wcount`, `wcp`, `wcsv`, `wdiff`, `wdu`, `wenv`, `wfind`, `wgrep`, `whex`, `wjq`, `wlog`, `wrepo`, `wstat`, `wtail`, `wtask`, `wtodo`, `wtree`, `wuniq`, `wwhich`.
-  - Reference: https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt
-- **Kara (`.kr`, `karac 1.1.1`)**: Declarative DSL for industrial automation, agriculture, and edge AI. Compiles to native C99, Arduino/ESP32 `.ino`, drop-in `kara_rules.h`, and IEC 61131-3 PLC Structured Text (`emit-st`).
-  - Reference: https://raw.githubusercontent.com/karawangdev/kara/main/llms.txt
-
-## Key Benchmarks (Wang v0.1.1, Apple Silicon)
-
-- `sort 100k i64`: 4.64 ms (Rust 5.05 ms, C qsort 10.42 ms)
-- `HashMap 100k`: 5.18 ms (Rust 6.82 ms, Python 43.26 ms)
-- `primes < 200k`: 10.08 ms (Rust 11.49 ms, C 11.50 ms)
-- `wlog` (100k CLF): 13.07 ms (Rust 12.70 ms, Node 79.53 ms, Python 118.43 ms)
-- `wgrep` (46.5 MB): 5.09 ms (Blood bgrep 8.14 ms, ripgrep 12.07 ms)
-- `fib(40)`: 309.18 ms (C 308.84 ms, Rust 328.11 ms)
-- `wangc run` cached: 7.04 ms (10.5x faster)
-
-## Unified Commands (`krwg` / `kw`)
-
-- `kw check <file.wg|file.kr>`
-- `kw outline --json <file.wg|file.kr>`
-- `kw fmt <file.wg|file.kr>`
-- `kw build <file.wg|file.kr> -o <out>`
-- `kw run / test / fuzz / cache / lsp` (Wang only)
-- `kw sim / graph / emit-ino / emit-st` (Kara only)
-- `kw init --cli <dir>` / `kw init --iot <template>`

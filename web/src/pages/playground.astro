@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Wang Playground: Run .wg snippets in the browser"
+  description="Interactive Wang (.wg) playground hosted directly inside the unified krwg ecosystem hub."
+  current="playground"
+>
+  <section class="page-hero" style="padding-bottom:24px;">
+    <div class="container">
+      <h1>Wang Playground.</h1>
+      <p class="lede">
+        Test Wang (<code>.wg</code>) syntax and snippets directly in the browser without installing a compiler.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-secondary" href="/playground-app.html">Open standalone view</a>
+        <a class="btn btn-secondary" href="/docs">Install locally</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px;padding-bottom:48px;">
+    <div class="container">
+      <iframe
+        class="playground-frame"
+        src="/playground-app.html"
+        title="Wang interactive playground"
+        loading="lazy"
+      ></iframe>
+    </div>
+  </section>
+</BaseLayout>

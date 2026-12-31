@@ -1,59 +1,135 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const title = 'Docs: Zero to First Tool — krwg (kw) | KarawangDev';
-const description =
-  'Panduan langkah demi langkah membuat alat CLI Wang (.wg), menguji, mempublikasikan ke karawangdev/krwg-tap, dan menyinkronkannya ke AI agent.';
-
-const step1 = `kw init --cli my-tool\ncd my-tool`;
-const step2 = `kw check --json src/main.wg\nkw test --json\nkw build --strip src/main.wg -o my-tool`;
-const step3 = `kw publish my-tool > pkgs/my-tool.pkg\nsh scripts/validate.sh`;
-const step4 = `kw tap update && kw skill sync\nkw install my-tool`;
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'TechArticle',
-  headline: 'From Zero to First Tool with krwg & Wang',
-  url: 'https://krwg.karawangdev.com/docs',
-  description,
-  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
-};
+import versions from '../data/versions.json';
 ---
+<BaseLayout
+  title="Install &amp; Docs: krwg, Wang, Kara, Silo"
+  description="Install commands and ecosystem guide explaining std/, Silo, krwg-tap, wang.toml, and wang.lock."
+  current="docs"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Install &amp; Ecosystem Guide.</h1>
+      <p class="lede">
+        One Homebrew formula installs both compilers and the <code>krwg</code> (<code>kw</code>) launcher. No Python venv, no Node runtime, no background daemon.
+      </p>
+    </div>
+  </section>
 
-<BaseLayout title={title} description={description} path="/docs" structuredData={schema}>
-  <section class="hero">
-    <div class="hero-inner" style="grid-template-columns:1fr">
-      <div>
-        <span class="kicker">Hulu ke Hilir · Developer Guide</span>
-        <h1>Dari ide ke <span style="color:var(--emerald)">kw install</span> dalam 4 langkah.</h1>
-        <p class="lead">
-          Buat alat CLI native Wang (<code>.wg</code>), pastikan lolos standar AI-native
-          (<code>-h</code>, <code>-v</code>, <code>-j</code>), lalu terbitkan ke
-          <code>karawangdev/krwg-tap</code> agar bisa langsung dipakai manusia maupun AI.
-        </p>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Install options.</h2>
+        </div>
+      </div>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead><tr><th>Goal</th><th>Command</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Full ecosystem (macOS / Linux Homebrew)</strong></td>
+              <td>
+                <div class="pkg-install">
+                  <code id="doc-brew">brew install karawangdev/tap/krwg</code>
+                  <button class="copy-sm" type="button" data-copy-target="doc-brew">Copy</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Wang compiler only (curl bootstrap)</strong></td>
+              <td>
+                <div class="pkg-install">
+                  <code id="doc-curl">curl -fsSL https://raw.githubusercontent.com/karawangdev/wang/main/install.sh | sh</code>
+                  <button class="copy-sm" type="button" data-copy-target="doc-curl">Copy</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Install Wang DX tools from source</strong></td>
+              <td>
+                <div class="pkg-install">
+                  <code id="doc-dx">make install install-ir install-lsp install-pkg install-fmt install-test</code>
+                  <button class="copy-sm" type="button" data-copy-target="doc-dx">Copy</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Sync Silo library index</strong></td>
+              <td>
+                <div class="pkg-install">
+                  <code id="doc-silo">wang_pkg sync &amp;&amp; wang_pkg search</code>
+                  <button class="copy-sm" type="button" data-copy-target="doc-silo">Copy</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <section class="container">
-    <div class="grid-2">
-      <div class="card">
-        <h3>1. Buat proyek baru</h3>
-        <pre><code>{step1}</code></pre>
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>std/ vs Silo vs krwg-tap.</h2>
+        </div>
       </div>
-      <div class="card">
-        <h3>2. Uji &amp; build biner kecil</h3>
-        <pre><code>{step2}</code></pre>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>Layer</th><th>For whom</th><th>Where it lands</th><th>Command</th><th>Analogy</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num" style="color:var(--amber);">std/</td>
+              <td>Developers</td>
+              <td>Built into Wang (25 modules)</td>
+              <td class="num">import "std/json.wg"</td>
+              <td>Go stdlib</td>
+            </tr>
+            <tr>
+              <td class="num" style="color:var(--teal);">Silo</td>
+              <td>Developers</td>
+              <td><code>.wang/deps/&lt;name&gt;</code> + SHA-256 <code>wang.lock</code></td>
+              <td class="num">wang_pkg add &lt;lib&gt;</td>
+              <td>crates.io / npm</td>
+            </tr>
+            <tr>
+              <td class="num">krwg-tap</td>
+              <td>End users</td>
+              <td><code>~/.local/bin/&lt;name&gt;</code></td>
+              <td class="num">kw install &lt;tool&gt;</td>
+              <td>Homebrew tap</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="card">
-        <h3>3. Generate manifest &amp; PR ke tap</h3>
-        <pre><code>{step3}</code></pre>
-        <p class="note">Lihat <a href="https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> &amp; <a href="https://github.com/karawangdev/krwg-tap/blob/main/STANDARD.md" target="_blank" rel="noopener">STANDARD.md</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Reference files.</h2>
+        </div>
       </div>
-      <div class="card">
-        <h3>4. Install &amp; sync ke AI agent</h3>
-        <pre><code>{step4}</code></pre>
-        <p class="note">Jika repo punya GitHub Release binary (<code>macos-arm64</code> / <code>linux-x86_64</code>), <code>kw install</code> otomatis mengunduh prebuilt tanpa perlu <code>cc</code>.</p>
+      <div class="contrib-repos">
+        <a class="repo-chip" href="/llms.txt">llms.txt (Wang v{versions.wang})</a>
+        <a class="repo-chip" href="/support-matrix.md">support-matrix.md</a>
+        <a class="repo-chip" href="https://github.com/karawangdev/wang/blob/main/CHANGELOG.md">CHANGELOG.md</a>
+        <a class="repo-chip" href="https://github.com/karawangdev/silo/blob/main/CONTRIBUTING.md">Silo CONTRIBUTING.md</a>
+        <a class="repo-chip" href="https://github.com/karawangdev/krwg-tap/blob/main/STANDARD.md">krwg-tap STANDARD.md</a>
       </div>
     </div>
   </section>

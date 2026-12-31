@@ -1,208 +1,340 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import versions from '../data/versions.json';
+import pkgs from '../data/krwg-tap.json';
+import libs from '../data/silo.json';
+import contribs from '../data/contributors.json';
 
-const title = 'krwg (kw) — Peluncur Kara (.kr) & Wang (.wg) | KarawangDev';
-const description =
-  'krwg (alias kw) adalah entry point terpadu untuk Kara dan Wang: toolchain IoT/edge AI Kara (sim, emit-ino, PLC Structured Text) serta CLI umum Wang (run, test, fuzz, LSP, cache). Satu perintah, instal via Homebrew atau curl.';
+const featuredNames = ['mdlp', 'wgrep', 'wjq', 'wterm', 'semu', 'numbawang'];
+const featuredPkgs = featuredNames
+  .map((n) => pkgs.find((p) => p.name === n))
+  .filter((p): p is (typeof pkgs)[number] => Boolean(p));
 
-const brewCmd = 'brew install karawangdev/tap/krwg';
-const curlCmd =
-  'curl -fsSL https://raw.githubusercontent.com/karawangdev/krwg/main/install.sh | sh';
-const usageCmd =
-  'kw check app.wg\nkw run app.wg\nkw build app.wg -o app\nkw test\nkw outline --json app.wg';
-const e2eCmd =
-  'kw build greenhouse.kr -o gh\n./gh 20 0.92 --json --loop 5 | kw run examples/e2e_telemetry.wg';
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'krwg (kw) — KarawangDev Language Launcher',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Linux, macOS',
-  url: 'https://krwg.karawangdev.com',
-  downloadUrl: 'https://github.com/karawangdev/krwg',
-  softwareVersion: '0.1.1',
-  description:
-    'Unified zero-dependency launcher that dispatches .kr files to karac and .wg files to wangc.',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: {
-    '@type': 'Organization',
-    name: 'KarawangDev',
-    url: 'https://karawangdev.com',
-  },
-};
-
-const commands: { cmd: string; desc: string }[] = [
-  { cmd: 'kw check app.wg', desc: 'Periksa tipe & sintaks; juga menerima berkas .kr.' },
-  { cmd: 'kw run app.wg', desc: 'Kompilasi lalu jalankan program Wang (dengan cache build).' },
-  { cmd: 'kw build app.wg -o app', desc: 'Kompilasi ke biner native C99 yang kecil.' },
-  { cmd: 'kw test · fuzz · cache · lsp', desc: 'Tooling Wang: uji, fuzz & shrinker, cache, language server.' },
-  { cmd: 'kw outline --json app.wg', desc: 'Peta signature ringkas untuk agen AI (berlaku untuk .wg dan .kr).' },
-  { cmd: 'kw sim · graph · emit-ino · emit-st', desc: 'Khusus Kara: simulasi, graf, Arduino/ESP32 (.ino), dan PLC Structured Text.' },
-  { cmd: 'kw init --cli my_app', desc: 'Scaffold proyek CLI Wang.' },
-  { cmd: 'kw init --iot greenhouse', desc: 'Scaffold aturan Kara: irigasi | greenhouse | plc-factory.' },
-  { cmd: 'kw doctor', desc: 'Cek toolchain karac dan wangc.' },
-  { cmd: 'kw --version', desc: 'Tampilkan versi kedua compiler.' },
-];
-
-const stats: { num: string; gold?: boolean; lbl: string }[] = [
-  { num: '5.09 ms', lbl: 'wgrep 46.5 MB (ripgrep 12.07 ms) — mmap + NEON + pthread' },
-  { num: '309 ms', lbl: 'fib(40) Wang — setara C (309 ms) & Rust (328 ms)' },
-  { num: '7.04 ms', gold: true, lbl: 'wangc run cached — 10.5x lebih cepat dari jalur dingin' },
-  { num: '4.64 ms', lbl: 'sort 100k i64 (Rust 5.05 ms, C qsort 10.42 ms)' },
-  { num: '5.18 ms', lbl: 'HashMap 100k (Rust 6.82 ms, Python 43.26 ms)' },
-  { num: '13.07 ms', lbl: 'wlog 100k baris CLF (Node 79.5 ms, Python 118.4 ms)' },
-];
+const toolCount = pkgs.filter((p) => p.kind === 'tool').length;
+const appCount = pkgs.filter((p) => p.kind === 'app').length;
+const libCount = pkgs.filter((p) => p.kind === 'lib').length;
+const totalCommits = contribs.members.reduce((sum, m) => sum + m.total_commits, 0);
 ---
-
-<BaseLayout title={title} description={description} path="/" structuredData={schema}>
-  <section class="hero" id="top">
-    <div class="hero-inner">
-      <div>
-        <span class="kicker">KarawangDev · Kara + Wang</span>
-        <h1>Satu perintah <span class="hl">krwg</span> (<span class="mono">kw</span>) untuk dua bahasa.</h1>
-        <p class="lead">
-          Entry point POSIX <strong>zero-dependency</strong> yang mengarahkan berkas
-          <code>.kr</code> ke <strong>karac</strong> dan <code>.wg</code> ke <strong>wangc</strong> —
-          menjaga kedua compiler tetap kecil, cepat, dan independen.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#install">Pasang sekarang</a>
-          <a class="btn" href="https://github.com/karawangdev/krwg" target="_blank" rel="noopener">Lihat di GitHub</a>
+<BaseLayout
+  title="krwg: One tiny toolchain, two languages from Karawang"
+  description={`Official KarawangDev ecosystem hub for Wang (v${versions.wang}), Kara (v${versions.kara}), Silo library registry, krwg-tap (${pkgs.length} tools & apps), and community contributors.`}
+  current="home"
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="lockup">
+          <img src="/assets/krwg-icon.svg" alt="krwg emblem" width="44" height="44">
+          <span style="font-size:28px;font-weight:800;letter-spacing:-0.025em;color:var(--amber);">krwg</span>
         </div>
-        <div class="install-quick">
-          <pre><code>{brewCmd}</code></pre>
-          <pre><code>{curlCmd}</code></pre>
+        <h1 class="hero-title" id="hero-title">
+          One tiny toolchain.<br>Two languages from Karawang.
+        </h1>
+        <p class="hero-lede">
+          Unified launcher (<code>krwg</code> / <code>kw</code>) for <strong>Wang (<code>.wg</code>)</strong>, a self-hosted systems and CLI compiler, and <strong>Kara (<code>.kr</code>)</strong>, an IoT and industrial PLC rule language.
+        </p>
+
+        <div class="hero-install">
+          <pre tabindex="0"><code id="hero-install-cmd">brew install karawangdev/tap/krwg</code></pre>
+          <button class="copy-btn" type="button" data-copy-target="hero-install-cmd">Copy</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/wang">Inspect Wang</a>
+          <a class="btn btn-secondary" href="/kara">Inspect Kara</a>
+          <a class="btn btn-secondary" href="/playground">Open Playground</a>
+        </div>
+        <p class="hero-status">Status: Wang v{versions.wang} &middot; Kara v{versions.kara} &middot; krwg v{versions.krwg}</p>
+      </div>
+
+      <aside class="plate" aria-label="Ecosystem specification plate">
+        <div class="plate-mark">
+          <img src="/assets/krwg-icon.svg" alt="krwg mark" width="112" height="112">
+        </div>
+        <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+        <dl class="plate-metrics">
+          <div>
+            <dt>Wang zero-cc binary</dt>
+            <dd>16 KB</dd>
+          </div>
+          <div>
+            <dt>std/ modules</dt>
+            <dd>25</dd>
+          </div>
+          <div>
+            <dt>krwg-tap manifests</dt>
+            <dd>{pkgs.length}</dd>
+          </div>
+          <div>
+            <dt>Silo libraries</dt>
+            <dd>{libs.length}</dd>
+          </div>
+        </dl>
+        <p class="plate-origin">AGPL-3.0 / MIT &middot; KarawangDev</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="map" aria-labelledby="map-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="map-title">Three layers, no confusion.</h2>
+          <p class="section-lede">Built-in modules, reusable project libraries, and ready-to-run binaries each have one home.</p>
         </div>
       </div>
-      <div class="hero-logo">
-        <img src="/assets/logo.svg" width="509" height="160" alt="Logo Kara dan Wang — KarawangDev Languages" />
+
+      <div class="eco-grid-3">
+        <div class="eco-cell">
+          <span class="eco-cell-tag">std/</span>
+          <h3>Standard Library</h3>
+          <p>25 pure-Wang modules shipped inside the compiler: JSON, HTTP, keep-alive server, JWT, regex with bounded quantifiers, CSV, TOML, diff, and semver. Zero install step, selective linking keeps binaries small.</p>
+          <code class="inline-cmd">import "std/json.wg"</code>
+        </div>
+        <div class="eco-cell">
+          <span class="eco-cell-tag eco-cell-tag--teal">Silo</span>
+          <h3>Library Registry</h3>
+          <p>Static Git registry (<code>karawangdev/silo</code>) for external <code>.wg</code> libraries imported into your project via <code>wang.toml</code> and fail-closed SHA-256 <code>wang.lock</code>. Zero backend server.</p>
+          <code class="inline-cmd">wang_pkg add wgpu</code>
+        </div>
+        <div class="eco-cell">
+          <span class="eco-cell-tag eco-cell-tag--sage">krwg-tap</span>
+          <h3>Tools &amp; Apps</h3>
+          <p>{pkgs.length} community manifests ({toolCount} CLI tools, {appCount} apps, {libCount} native runtimes) installed directly into <code>~/.local/bin</code> with one command.</p>
+          <code class="inline-cmd">kw install mdlp</code>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="container" id="bahasa">
-    <h2 class="section-title">Dua bahasa, satu peluncur</h2>
-    <p class="section-sub">
-      <code>krwg</code> menemukan <code>karac</code> dan <code>wangc</code> di PATH atau
-      <code>~/.local/bin</code>, lalu meneruskan semua argumen tanpa perubahan. Pilih bahasa untuk halaman khususnya.
-    </p>
-    <div class="grid-2">
-      <article class="card" id="kara">
-        <div class="card-head">
-          <img src="/assets/kara-icon.svg" width="42" height="42" alt="" />
-          <div>
-            <h3>Kara <span class="tag">.kr · karac</span></h3>
+  <section class="section" id="languages" aria-labelledby="langs-title" style="padding-top:48px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="langs-title">Two focused languages, one launcher.</h2>
+          <p class="section-lede">Run <code>krwg</code> (or short alias <code>kw</code>) to check, build, and simulate both Wang and Kara programs.</p>
+        </div>
+      </div>
+
+      <article class="lang-sheet">
+        <div>
+          <div class="lang-tally">40/40</div>
+          <p class="lang-tally-sub">portable examples on 6/6 native/C targets</p>
+        </div>
+        <div class="lang-body">
+          <h3><img src="/assets/wang-icon.svg" alt="" width="24" height="24">Wang (<code>.wg</code>) v{versions.wang}</h3>
+          <p>Pure-Wang self-hosted language with zero-cc compilation to macOS ARM64, Linux x86_64/ARM64, Windows x86_64/ARM64, C99, and WASM/WASI. Ships 25 <code>std/</code> modules, raw UDP DNS across all 6 native/C targets, <code>kqueue</code>/<code>epoll</code>, <code>wang_lsp</code> v2, <code>wang_pkg</code> v2, <code>wang_fmt</code>, and <code>wang_test</code>.</p>
+          <div class="lang-meta">
+            <span>200M loop: 49 ms (16 KB)</span>
+            <span>82/82 IR parity</span>
+            <span>3 dogfooding apps</span>
           </div>
         </div>
-        <p>
-          DSL deklaratif untuk otomasi industri, pertanian, dan AI tepi. Aturan dibaca
-          seperti konfigurasi namun dikompilasi menjadi kode native — tanpa runtime berat.
-        </p>
-        <ul>
-          <li>Target C99, Arduino/ESP32 (<code>.ino</code>), <code>kara_rules.h</code>, dan IEC 61131-3 PLC Structured Text (<code>emit-st</code>).</li>
-          <li>Perintah khusus: <code>sim</code>, <code>graph</code>, <code>emit-ino</code>, <code>emit-st</code>.</li>
-          <li><code>kw init --iot irigasi|greenhouse|plc-factory</code> untuk scaffold cepat.</li>
-        </ul>
-        <p><a href="/kara">Buka halaman Kara →</a></p>
-        <p><a href="https://github.com/karawangdev/kara" target="_blank" rel="noopener">github.com/karawangdev/kara</a></p>
+        <div>
+          <a class="btn btn-primary" href="/wang">Open Wang spec</a>
+        </div>
       </article>
 
-      <article class="card" id="wang">
-        <div class="card-head">
-          <img src="/assets/wang-icon.svg" width="42" height="42" alt="" />
-          <div>
-            <h3>Wang <span class="tag">.wg · wangc</span></h3>
+      <article class="lang-sheet">
+        <div>
+          <div class="lang-tally lang-tally--teal">38/38</div>
+          <p class="lang-tally-sub">rule templates &amp; deterministic simulator checks</p>
+        </div>
+        <div class="lang-body">
+          <h3><img src="/assets/kara-icon.svg" alt="" width="24" height="24">Kara (<code>.kr</code>) v{versions.kara}</h3>
+          <p>Declarative rule language for IoT microcontrollers and industrial automation. Compiles clean deterministic rules to ESP32/Arduino C++ (<code>.ino</code>) and IEC 61131-3 Structured Text for PLCs, with offline simulation before flashing hardware.</p>
+          <div class="lang-meta">
+            <span>ESP32 / Arduino</span>
+            <span>IEC 61131-3 PLC ST</span>
+            <span>Deterministic sim</span>
           </div>
         </div>
-        <p>
-          Bahasa tujuan umum untuk alat CLI cepat, skrip otomasi, dan utilitas satu-biner.
-          Compiler 100% self-hosted, statis dengan inferensi lokal, enum ber-tag
-          (<code>Result</code>/<code>Option</code>), <code>match</code> ekshaustif,
-          <code>?</code>, <code>defer</code>, dan pemeriksaan bounds array.
-        </p>
-        <ul>
-          <li>Biner ~33 KB via C99; emisi ARM64 Mach-O 16 KB tanpa <code>cc</code> (juga ELF/PE).</li>
-          <li>Tooling ramah AI: <code>check --json</code>, <code>outline --json</code>, <code>test --json</code>, <code>fuzz</code>, <code>lsp</code>.</li>
-          <li><strong>20 utilitas CLI</strong> siap build: <code>wgrep</code>, <code>wlog</code>, <code>wjq</code>, <code>wcat</code>, <code>wcp</code>, <code>wtail</code>, <code>wwhich</code>, <code>wtree</code>, dan lainnya (<a href="/wang#tools">lihat semua</a>).</li>
-        </ul>
-        <p><a href="/wang">Buka halaman Wang →</a></p>
-        <p><a href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">github.com/karawangdev/wang</a></p>
+        <div>
+          <a class="btn btn-secondary" href="/kara">Open Kara spec</a>
+        </div>
       </article>
     </div>
   </section>
 
-  <section class="container" id="commands">
-    <h2 class="section-title">Perintah terpadu</h2>
-    <p class="section-sub">
-      Perintah bersama (<code>check</code>, <code>fmt</code>, <code>outline</code>, <code>build</code>,
-      <code>init</code>, <code>doctor</code>) berfungsi untuk kedua bahasa; perintah khusus diteruskan ke compiler yang tepat.
-    </p>
-    <div class="card">
-      <table class="cmd-table">
-        <tbody>
-          {commands.map((c) => (
-            <tr>
-              <td><code>{c.cmd}</code></td>
-              <td class="desc">{c.desc}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <div class="grid-2" style="margin-top:1.2rem">
-      <pre><code>{usageCmd}</code></pre>
-      <pre><code>{e2eCmd}</code></pre>
-    </div>
-    <p class="note">Contoh kanan: telemetri JSON dari aturan Kara yang dikompilasi, disalurkan langsung ke monitor CLI Wang — satu alur Kara → Wang.</p>
-  </section>
-
-  <section class="container" id="benchmarks">
-    <h2 class="section-title">Angka yang terukur</h2>
-    <p class="section-sub">
-      Wang v0.1.1 di Apple Silicon. Beban pencarian/hitung memakai stdlib C99 bawaan
-      (<code>mmap</code>, NEON, <code>pthread</code>); <code>fib(40)</code> adalah kode Wang murni ke C99.
-    </p>
-    <div class="bench">
-      {stats.map((s) => (
-        <div class="stat">
-          <div class={`num${s.gold ? ' gold' : ''}`}>{s.num}</div>
-          <div class="lbl">{s.lbl}</div>
+  <section class="section" id="install-tabs" aria-labelledby="quick-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="quick-title">Install once, ship from any terminal.</h2>
+          <p class="section-lede">Pick the workflow that matches what you are building today.</p>
         </div>
-      ))}
+      </div>
+
+      <div class="workbench">
+        <div class="tablist" role="tablist" aria-label="Install workflows">
+          <button class="tab" type="button" role="tab" id="tab-kw" aria-controls="panel-kw" aria-selected="true" tabindex="0">krwg (Both)</button>
+          <button class="tab" type="button" role="tab" id="tab-wc" aria-controls="panel-wc" aria-selected="false" tabindex="-1">Wang only</button>
+          <button class="tab" type="button" role="tab" id="tab-silo" aria-controls="panel-silo" aria-selected="false" tabindex="-1">wang_pkg + Silo</button>
+          <button class="tab" type="button" role="tab" id="tab-agent" aria-controls="panel-agent" aria-selected="false" tabindex="-1">AI Agent</button>
+        </div>
+
+        <section class="mode-panel" id="panel-kw" role="tabpanel" aria-labelledby="tab-kw" data-active="true" tabindex="0">
+          <div class="cmd-row">
+            <pre class="cmd" tabindex="0"><code id="cmd-kw">brew install karawangdev/tap/krwg &amp;&amp; kw --version</code></pre>
+            <button class="copy-btn" type="button" data-copy-target="cmd-kw">Copy</button>
+          </div>
+          <p class="mode-desc">Installs <code>wangc</code>, <code>karac</code>, and the unified <code>krwg</code> / <code>kw</code> CLI launcher.</p>
+        </section>
+
+        <section class="mode-panel" id="panel-wc" role="tabpanel" aria-labelledby="tab-wc" data-active="false" tabindex="0">
+          <div class="cmd-row">
+            <pre class="cmd" tabindex="0"><code id="cmd-wc">curl -fsSL https://raw.githubusercontent.com/karawangdev/wang/main/install.sh | sh</code></pre>
+            <button class="copy-btn" type="button" data-copy-target="cmd-wc">Copy</button>
+          </div>
+          <p class="mode-desc">Builds the pure-Wang compiler directly from <code>bootstrap/seed.c</code> into <code>~/.local/bin/wangc</code>.</p>
+        </section>
+
+        <section class="mode-panel" id="panel-silo" role="tabpanel" aria-labelledby="tab-silo" data-active="false" tabindex="0">
+          <div class="cmd-row">
+            <pre class="cmd" tabindex="0"><code id="cmd-silo">wang_pkg sync &amp;&amp; wang_pkg search &amp;&amp; wang_pkg add wgpu</code></pre>
+            <button class="copy-btn" type="button" data-copy-target="cmd-silo">Copy</button>
+          </div>
+          <p class="mode-desc">Syncs the static Git index from <code>karawangdev/silo</code> and locks dependencies with SHA-256 digests in <code>wang.lock</code>.</p>
+        </section>
+
+        <section class="mode-panel" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent" data-active="false" tabindex="0">
+          <div class="cmd-row">
+            <pre class="cmd" tabindex="0"><code id="cmd-agent">Read https://krwg.karawangdev.com/llms.txt and install Wang v{versions.wang} via brew install karawangdev/tap/krwg</code></pre>
+            <button class="copy-btn" type="button" data-copy-target="cmd-agent">Copy</button>
+          </div>
+          <p class="mode-desc">Short token-budget reference for coding agents using <code>wangc check --json</code> and <code>krwg-tap</code> CLIs.</p>
+        </section>
+      </div>
     </div>
-    <p class="note">
-      Angka dari <code>llms.txt</code> dan CHANGELOG Wang; variasi bergantung pada perangkat, cache halaman, dan beban mesin.
-      Tolok ukur dapat direproduksi dengan <code>make bench</code> di repo Wang. Klaim “mengalahkan ripgrep” berlaku pada korpus dan beban terukur, bukan semua skenario.
-    </p>
   </section>
 
-  <section class="container" id="install">
-    <h2 class="section-title">Instalasi</h2>
-    <p class="section-sub">
-      Memasang <code>karac</code>, <code>wangc</code>, <code>krwg</code>, dan alias <code>kw</code>.
-      Membutuhkan <code>cc</code> dan <code>git</code> untuk pemasangan via skrip.
-    </p>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Homebrew</h3>
-        <pre><code>{brewCmd}</code></pre>
+  <section class="section" id="catalog" aria-labelledby="catalog-title" style="padding-top:40px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="catalog-title">From krwg-tap and Silo.</h2>
+          <p class="section-lede">Selected packages verified in the static registries. Browse all {pkgs.length} tools and apps in <a href="/packages">Packages</a> or libraries in <a href="/silo">Silo</a>.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Skrip satu baris (Linux &amp; macOS)</h3>
-        <pre><code>{curlCmd}</code></pre>
+
+      <div class="pkg-list">
+        {featuredPkgs.map((pkg) => (
+          <div class="pkg-row">
+            <div>
+              <a class="pkg-name" href={pkg.repo}>{pkg.name}</a>
+              <div class="pkg-meta">
+                <span class="pkg-kind">{pkg.kind}</span>
+                <span>{pkg.category}</span>
+                <span>{pkg.lang}</span>
+              </div>
+            </div>
+            <p class="pkg-desc">{pkg.desc}</p>
+            <div class="pkg-install">
+              <code>kw install {pkg.name}</code>
+              <button class="copy-sm" type="button" data-copy-text={`kw install ${pkg.name}`}>Copy</button>
+            </div>
+          </div>
+        ))}
+        {libs.map((lib) => (
+          <div class="pkg-row">
+            <div>
+              <a class="pkg-name" href={lib.repo}>{lib.name}</a>
+              <div class="pkg-meta">
+                <span class="pkg-kind">silo lib</span>
+                <span>{lib.category}</span>
+                <span>v{lib.version}</span>
+              </div>
+            </div>
+            <p class="pkg-desc">{lib.desc}</p>
+            <div class="pkg-install">
+              <code>wang_pkg add {lib.name}</code>
+              <button class="copy-sm" type="button" data-copy-text={`wang_pkg add ${lib.name}`}>Copy</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-secondary" href="/packages">Browse all {pkgs.length} packages</a>
+        <a class="btn btn-secondary" href="/silo">Browse Silo libraries</a>
       </div>
     </div>
-    <p class="note" style="margin-top:1.2rem">
-      Setelah terpasang, jalankan <code>kw doctor</code> untuk memastikan kedua toolchain terdeteksi.
-      Ekstensi VS Code terpadu untuk <code>.kr</code> dan <code>.wg</code> tersedia di <code>editors/vscode</code>.
-    </p>
-    <div class="pill-row">
-      <span class="pill">zero-dependency POSIX sh</span>
-      <span class="pill">alias: kw</span>
-      <span class="pill">.kr → karac</span>
-      <span class="pill">.wg → wangc</span>
-      <span class="pill">Homebrew: karawangdev/tap/krwg</span>
+  </section>
+
+  <section class="section community-band" id="community" aria-labelledby="community-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="community-title">Built and developed by the KarawangDev community.</h2>
+          <p class="community-lead">
+            Every compiler pass, standard library module, IoT target, and CLI tool is authored in the open across {contribs.repos.length} core repositories. Contributor counts below are synced directly from GitHub (snapshot {contribs.updated}).
+          </p>
+        </div>
+      </div>
+
+      <div class="contrib-ledger">
+        {contribs.members.map((m) => (
+          <div class="contrib-row">
+            <div class="contrib-person">
+              <img class="contrib-avatar" src={m.avatar_url} alt={`${m.login} avatar`} width="52" height="52" loading="lazy">
+              <div>
+                <a class="contrib-handle" href={m.html_url}>@{m.login}</a>
+                <span class="contrib-role">Core contributor &middot; {Object.keys(m.repos).length} repositories</span>
+              </div>
+            </div>
+            <div class="contrib-repos" aria-label={`Contributions by ${m.login}`}>
+              {Object.entries(m.repos)
+                .sort((a, b) => Number(b[1]) - Number(a[1]))
+                .map(([repo, count]) => (
+                  <a class="repo-chip" href={`https://github.com/karawangdev/${repo}/commits`}>
+                    <span>{repo}</span>
+                    <strong>{count}</strong>
+                  </a>
+                ))}
+            </div>
+            <div class="contrib-total">
+              <div class="contrib-total-num">{m.total_commits}</div>
+              <div class="contrib-total-lbl">verified commits</div>
+            </div>
+          </div>
+        ))}
+        <div class="contrib-open-slot">
+          <span>Your handle belongs here next. First PRs are welcome across docs, Silo libraries, and krwg-tap tools.</span>
+          <a class="btn btn-primary" href="/community">See how to contribute</a>
+        </div>
+      </div>
+
+      <p style="margin-top:16px;font-size:13px;color:var(--muted);">
+        Total verified across core repos ({contribs.repos.join(', ')}): <strong style="color:var(--text);font-family:var(--font-mono);">{totalCommits}</strong> commits.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="next-title">Try it in the browser or read the docs.</h2>
+          <p class="section-lede">No sign-up, no tracking scripts, self-hosted KarawangSans fonts.</p>
+        </div>
+      </div>
+      <div class="hero-actions" style="margin-top:0;">
+        <a class="btn btn-primary" href="/playground">Open Playground</a>
+        <a class="btn btn-secondary" href="/docs">Read Install &amp; Docs</a>
+        <a class="btn btn-secondary" href="https://github.com/karawangdev">GitHub Organization</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

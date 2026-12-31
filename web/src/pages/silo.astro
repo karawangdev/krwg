@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import libs from '../data/silo.json';
+---
+<BaseLayout
+  title="Silo: Static Git Library Registry for Wang (.wg)"
+  description="Browse external reusable Wang (.wg) libraries in karawangdev/silo and install them with wang_pkg add."
+  current="silo"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Silo Library Registry.</h1>
+      <p class="lede">
+        Static Git registry (<code>karawangdev/silo</code>) for external Wang (<code>.wg</code>) libraries. No server backend, no API keys. <code>wang_pkg</code> verifies every installed dependency with SHA-256 inside <code>wang.lock</code>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/karawangdev/silo">Open Silo on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/karawangdev/silo/blob/main/CONTRIBUTING.md">Publish a Library</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:36px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Indexed libraries ({libs.length}).</h2>
+          <p class="section-lede">Synced from <code>karawangdev/silo/packages/*.toml</code>. Run <code>wang_pkg sync</code> once, then add any library by name.</p>
+        </div>
+      </div>
+
+      <div class="pkg-list">
+        {libs.map((lib) => (
+          <div class="pkg-row">
+            <div>
+              <a class="pkg-name" href={lib.repo}>{lib.name}</a>
+              <div class="pkg-meta">
+                <span class="pkg-kind">v{lib.version}</span>
+                <span>{lib.category}</span>
+                <span>{lib.license}</span>
+              </div>
+            </div>
+            <div>
+              <p class="pkg-desc">{lib.desc}</p>
+              <p class="pkg-hint">tag: {lib.tag} &middot; author: {lib.author}</p>
+            </div>
+            <div class="pkg-install">
+              <code>wang_pkg add {lib.name}</code>
+              <button class="copy-sm" type="button" data-copy-text={`wang_pkg add ${lib.name}`}>Copy</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Publish a library in one TOML file.</h2>
+          <p class="section-lede">Add <code>packages/&lt;name&gt;.toml</code> to <code>karawangdev/silo</code>, run <code>sh scripts/validate.sh</code>, and open a Pull Request.</p>
+        </div>
+      </div>
+
+      <div class="code-panel" style="background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px;">
+        <pre tabindex="0" style="margin:0;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;"><code id="silo-toml-ex">[package]
+name = "my_lib"
+repo = "https://github.com/you/my_lib"
+version = "0.1.0"
+tag = "v0.1.0"
+lang = "wg"
+category = "util"
+license = "MIT"
+author = "you"
+desc = "Short one-line description of your library"</code></pre>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

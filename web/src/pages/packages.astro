@@ -1,130 +1,95 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import fs from 'node:fs';
-import path from 'node:path';
+import pkgs from '../data/krwg-tap.json';
 
-interface Pkg {
-  name: string;
-  repo: string;
-  lang: string;
-  build: string;
-  version: string;
-  license: string;
-  author: string;
-  desc: string;
-}
-
-const localTapDir = path.resolve(process.cwd(), '..', '..', 'krwg-tap', 'pkgs');
-const ciTapDir = path.resolve(process.cwd(), '..', 'krwg-tap', 'pkgs');
-const tapDir = fs.existsSync(ciTapDir) ? ciTapDir : localTapDir;
-let packages: Pkg[] = [];
-
-if (fs.existsSync(tapDir)) {
-  const files = fs.readdirSync(tapDir).filter((f: string) => f.endsWith('.pkg')).sort();
-  packages = files.map((file: string) => {
-    const raw = fs.readFileSync(path.join(tapDir, file), 'utf-8');
-    const kv: Record<string, string> = {};
-    for (const line of raw.split('\n')) {
-      const t = line.trim();
-      if (!t || t.startsWith('#')) continue;
-      const eq = t.indexOf('=');
-      if (eq > 0) kv[t.slice(0, eq)] = t.slice(eq + 1);
-    }
-    return {
-      name: kv.name || file.replace(/\.pkg$/, ''),
-      repo: kv.repo || '',
-      lang: kv.lang || 'wg',
-      build: kv.build || 'auto',
-      version: kv.version || '-',
-      license: kv.license || 'MIT',
-      author: kv.author || 'karawangdev',
-      desc: kv.desc || '',
-    };
-  });
-}
-
-const title = 'Packages & Tap — krwg (kw) | KarawangDev';
-const description =
-  'Daftar paket dan alat CLI resmi dari karawangdev/krwg-tap untuk Wang (.wg) dan Kara (.kr). Pasang satu perintah via kw install <nama>.';
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: 'krwg-tap Package Registry',
-  url: 'https://krwg.karawangdev.com/packages',
-  description,
-  isPartOf: { '@type': 'WebSite', name: 'krwg — KarawangDev', url: 'https://krwg.karawangdev.com' },
-};
+const kinds = ['all', 'tool', 'app', 'lib'];
+const categories = ['all', ...Array.from(new Set(pkgs.map((p) => p.category))).sort()];
+const toolCount = pkgs.filter((p) => p.kind === 'tool').length;
+const appCount = pkgs.filter((p) => p.kind === 'app').length;
+const libCount = pkgs.filter((p) => p.kind === 'lib').length;
 ---
-
-<BaseLayout title={title} description={description} path="/packages" structuredData={schema}>
-  <section class="hero">
-    <div class="hero-inner" style="grid-template-columns:1fr">
-      <div>
-        <span class="kicker">karawangdev/krwg-tap · {packages.length} packages</span>
-        <h1>Ekosistem <span style="color:var(--emerald)">krwg-tap</span>.</h1>
-        <p class="lead">
-          Pasang alat CLI Wang (<code>.wg</code>) dan Kara (<code>.kr</code>) langsung dari repositori
-          tap komunitas. Setiap paket memakai satu file manifest di <code>pkgs/&lt;nama&gt;.pkg</code> —
-          mudah di-fork dan bebas konflik Pull Request.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Daftarkan Tool</a>
-          <a class="btn" href="https://github.com/karawangdev/krwg-tap" target="_blank" rel="noopener">Buka krwg-tap</a>
-        </div>
-        <div class="install-quick">
-          <pre><code>kw tap list
-kw install mdlp</code></pre>
-        </div>
-      </div>
+<BaseLayout
+  title="krwg-tap Packages: Tools, Apps, and Runtimes"
+  description={`Browse all ${pkgs.length} verified packages in karawangdev/krwg-tap (${toolCount} CLI tools, ${appCount} apps, ${libCount} native libraries).`}
+  current="packages"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>krwg-tap Package Registry.</h1>
+      <p class="lede">
+        {pkgs.length} manifests verified by <code>scripts/validate.sh</code>: <strong>{toolCount}</strong> CLI tools, <strong>{appCount}</strong> apps, and <strong>{libCount}</strong> native libraries. Install directly into <code>~/.local/bin</code> with <code>kw install</code>.
+      </p>
     </div>
   </section>
 
-  <section class="container" id="registry">
-    <h2 class="section-title">Daftar Paket ({packages.length})</h2>
-    <p class="section-sub">
-      Diambil dari manifest resmi <a href="https://github.com/karawangdev/krwg-tap/tree/main/pkgs" target="_blank" rel="noopener"><code>karawangdev/krwg-tap/pkgs</code></a>.
-    </p>
-    <div class="card">
-      <table class="cmd-table">
-        <thead>
-          <tr>
-            <th>Paket</th>
-            <th>Bahasa</th>
-            <th>Versi</th>
-            <th>Deskripsi</th>
-            <th>Perintah</th>
-          </tr>
-        </thead>
-        <tbody>
-          {packages.map((p) => (
-            <tr>
-              <td>
-                <a href={p.repo} target="_blank" rel="noopener"><code>{p.name}</code></a>
-                <div class="desc" style="font-size:0.78rem">by {p.author} · {p.license}</div>
-              </td>
-              <td><span class="tag">.{p.lang}</span></td>
-              <td><code>{p.version}</code></td>
-              <td class="desc">{p.desc}</td>
-              <td><code>kw install {p.name}</code></td>
-            </tr>
+  <section class="section" style="padding-top:32px;">
+    <div class="container" data-filter-root>
+      <div class="filter-bar" role="region" aria-label="Filter packages">
+        <div class="filter-row">
+          <span class="filter-label">Kind</span>
+          {kinds.map((k) => (
+            <button
+              class="filter-btn"
+              type="button"
+              data-kind-btn={k}
+              aria-pressed={k === 'all' ? 'true' : 'false'}
+            >
+              {k === 'all' ? 'All' : k}
+            </button>
           ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="container">
-    <div class="grid-2">
-      <div class="card">
-        <h3>Tambah Tap Komunitas</h3>
-        <pre><code>kw tap add &lt;owner&gt;/&lt;repo&gt;
-kw install &lt;owner&gt;/&lt;repo&gt;/&lt;pkg&gt;</code></pre>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Category</span>
+          {categories.map((c) => (
+            <button
+              class="filter-btn"
+              type="button"
+              data-cat-btn={c}
+              aria-pressed={c === 'all' ? 'true' : 'false'}
+            >
+              {c === 'all' ? 'All' : c}
+            </button>
+          ))}
+        </div>
+        <div class="filter-row">
+          <label class="filter-label" for="pkg-search">Search</label>
+          <input id="pkg-search" class="filter-search" type="search" placeholder="Search by name, description, or license">
+          <span data-filter-count style="font-family:var(--font-mono);font-size:13px;color:var(--muted);">Showing {pkgs.length} of {pkgs.length}</span>
+          <button class="copy-sm" type="button" data-filter-reset>Reset</button>
+        </div>
       </div>
-      <div class="card">
-        <h3>Publikasikan Tool Sendiri</h3>
-        <p>Fork <code>karawangdev/krwg-tap</code>, tambahkan satu file <code>pkgs/nama-tool.pkg</code>, jalankan <code>sh scripts/validate.sh</code>, lalu buka Pull Request.</p>
-        <p><a href="https://github.com/karawangdev/krwg-tap/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Baca panduan kontribusi →</a></p>
+
+      <div class="pkg-list">
+        {pkgs.map((pkg) => (
+          <div
+            class="pkg-row"
+            data-kind={pkg.kind}
+            data-cat={pkg.category}
+            data-search={`${pkg.name} ${pkg.desc} ${pkg.category} ${pkg.kind} ${pkg.lang} ${pkg.license} ${pkg.ai_hint}`}
+          >
+            <div>
+              <a class="pkg-name" href={pkg.repo}>{pkg.name}</a>
+              <div class="pkg-meta">
+                <span class="pkg-kind">{pkg.kind}</span>
+                <span>{pkg.category}</span>
+                <span>{pkg.lang}</span>
+                {pkg.license && <span>{pkg.license}</span>}
+              </div>
+            </div>
+            <div>
+              <p class="pkg-desc">{pkg.desc}</p>
+              {pkg.ai_hint && <p class="pkg-hint">{pkg.ai_hint}</p>}
+            </div>
+            <div class="pkg-install">
+              <code>kw install {pkg.name}</code>
+              <button class="copy-sm" type="button" data-copy-text={`kw install ${pkg.name}`}>Copy</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="pkg-empty" hidden>
+        <p style="margin:0 0 12px;">No packages match the current filters. Reset filters or search with a broader keyword.</p>
       </div>
     </div>
   </section>

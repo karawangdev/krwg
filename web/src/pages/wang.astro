@@ -1,137 +1,187 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import versions from '../data/versions.json';
 
-const title = 'Wang (.wg) — Bahasa CLI & Sistem, Compiler Self-Hosted | KarawangDev';
-const description =
-  'Wang (.wg, wangc) adalah bahasa tujuan umum untuk alat CLI cepat, skrip otomasi, dan biner satu file. Compiler 100% self-hosted, ~33 KB C99 / 16 KB ARM64 tanpa cc, tooling AI JSON, LSP, fuzz, dan cache; dijalankan lewat krwg/kw.';
-
-const cliCmd =
-  'kw init --cli my_app\ncd my_app\nkw run src/main.wg\nkw build src/main.wg -o app';
-const toolCmd =
-  'kw test tests/main_test.wg\nkw outline --json src/main.wg\nkw fuzz\nkw lsp\nkw cache stats';
-
-const cliTools: { name: string; usage: string; desc: string }[] = [
-  { name: 'wcat', usage: '<file...>', desc: 'Gabungkan & cetak isi file atau stdin (mini cat).' },
-  { name: 'wcount', usage: '<file>', desc: 'Penghitung baris cepat (wc -l).' },
-  { name: 'wcp', usage: '<src> <dst>', desc: 'Salin file dengan aman (mini cp).' },
-  { name: 'wcsv', usage: '<file>', desc: 'Agregator CSV & kategori berbasis hash map + output JSON.' },
-  { name: 'wdiff', usage: '<a> <b>', desc: 'Diff file baris-per-baris dengan warna ANSI otomatis di TTY.' },
-  { name: 'wdu', usage: '[dir] [--top N]', desc: 'Ringkasan pemakaian disk per ekstensi & file terbesar.' },
-  { name: 'wenv', usage: '[.env] [--json]', desc: 'Linter perbandingan .env vs .env.example untuk CI.' },
-  { name: 'wfind', usage: '[dir]', desc: 'Pencarian & penelusuran direktori cepat (find).' },
-  { name: 'wgrep', usage: '<pat> <path>', desc: 'Grep native cepat (mmap + NEON + pthread + ANSI).' },
-  { name: 'whex', usage: '<file> [--limit N]', desc: 'Hex dump biner aman-NUL (mini xxd).' },
-  { name: 'wjq', usage: '<key.path> [file]', desc: 'Query JSON ringkas dari file atau stdin.' },
-  { name: 'wlog', usage: '<file> [--json]', desc: 'Penganalisis log Nginx/Apache CLF & JSONL.' },
-  { name: 'wrepo', usage: '[dir]', desc: 'Ringkasan kesehatan & statistik repositori.' },
-  { name: 'wstat', usage: '[file] [--top N]', desc: 'Statistik teks & frekuensi kata dengan grafik batang ASCII.' },
-  { name: 'wtail', usage: '<file> [-n N]', desc: 'Tampilkan N baris terakhir dari file (mini tail).' },
-  { name: 'wtask', usage: '<task> [--file]', desc: 'Task runner ringkas mirip just/make.' },
-  { name: 'wtodo', usage: '[dir] [--tag]', desc: 'Pemindai TODO/FIXME/HACK/XXX dengan output --json.' },
-  { name: 'wtree', usage: '[dir] [--depth N]', desc: 'Penampil pohon direktori visual.' },
-  { name: 'wuniq', usage: '[file] [--count]', desc: 'Filter & hitung baris duplikat dengan urutan terjaga.' },
-  { name: 'wwhich', usage: '<cmd...>', desc: 'Cari lokasi executable di PATH (mini which).' },
+const benchmarks = [
+  { name: '200M serial XOR*mul chain', note: 'latency-bound, median of 5', ir: '251.00 ms', wc: '251.00 ms', c: '251.08 ms', rs: '251.46 ms' },
+  { name: '200M throughput i*31 ^ (i>>3)', note: 'scaled-IV + shared-shift, median of 5', ir: '49.00 ms', wc: '50.00-59.00 ms', c: '49.84-62.30 ms', rs: '53.55-60.67 ms' },
+  { name: 'fib(38) recursive', note: 'no CTFE / no auto-memo', ir: '178 ms (--no-opt)', wc: '158 ms', c: '156.21 ms', rs: '158.97 ms' },
+  { name: 'HTTP /health (500 req, close)', note: 'loopback Apple Silicon', ir: '7,018 RPS (32 KB)', wc: '6,869 RPS', c: '7,562 RPS', rs: 'not run' },
+  { name: 'HTTP 20-client keep-alive (kqueue)', note: '1,000 reqs, median', ir: 'not run', wc: '10,551 RPS (66 KB)', c: '10,790 RPS', rs: 'not run' },
+  { name: 'JWT HS256 (200x sign+verify)', note: 'pure-Wang vs OpenSSL', ir: '~30 ms', wc: '3.0 ms', c: 'not run', rs: 'not run' },
+  { name: 'SQLite3 (1k tx inserts + count)', note: 'opt-in -lsqlite3', ir: 'not run', wc: '1 ms', c: 'not run', rs: 'not run' },
 ];
 
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Wang (.wg) — KarawangDev Language & Compiler',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Linux, macOS, ARM64, x86_64, Windows ARM64',
-  url: 'https://krwg.karawangdev.com/wang',
-  downloadUrl: 'https://github.com/karawangdev/wang',
-  description:
-    'General-purpose language for fast CLI tools and tiny native binaries; 100% self-hosted compiler emitting C99 and zero-cc ARM64, with AI-friendly JSON tooling.',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: { '@type': 'Organization', name: 'KarawangDev', url: 'https://karawangdev.com' },
-};
----
+const targets = [
+  { target: 'macos-arm64', fmt: 'Raw Mach-O (zero-cc)', ex: '40/40', notes: 'TCP_NODELAY, listen(512), raw UDP DNS 16 KB, 4-lane scaled-IV kernel' },
+  { target: 'c', fmt: 'ISO C99 (cc -O2)', ex: '40/40', notes: 'Full POSIX/C99 runtime, chr(), fs_append, net_poll_fd, net_udp_query_hex' },
+  { target: 'linux-x86_64', fmt: 'Raw ELF64 (zero-cc)', ex: '40/40', notes: 'CI ubuntu-latest: live UDP DNS 15 KB, SSE2, TCP_NODELAY, listen(512)' },
+  { target: 'linux-arm64', fmt: 'Raw ELF64 (zero-cc)', ex: '40/40', notes: 'CI ubuntu-24.04-arm: ppoll, raw UDP DNS 15 KB, wapi_fullstack 42 KB' },
+  { target: 'windows-x86_64', fmt: 'Raw PE32+ .exe (zero-cc)', ex: '40/40', notes: 'CI windows-latest: 11-import ws2_32.dll, live WSAPoll & UDP DNS 19 KB' },
+  { target: 'windows-arm64', fmt: 'Raw PE32+ 0xAA64 (zero-cc)', ex: '40/40', notes: 'CI windows-11-arm: 11-import ws2_32.dll, live WSAPoll & UDP DNS 18 KB' },
+  { target: 'wasm / wasi', fmt: 'Raw .wasm', ex: '22/40', notes: 'Zero-syscall stdlib incl. JSON, regex, JWT, template, markdown, diff, DNS' },
+];
 
-<BaseLayout title={title} description={description} path="/wang" structuredData={schema}>
-  <section class="hero">
-    <div class="hero-inner" style="grid-template-columns:1fr">
-      <div>
-        <span class="kicker">KarawangDev · .wg · wangc</span>
-        <h1>Wang — CLI cepat &amp; biner kecil, compiler <span style="color:var(--emerald)">100% self-hosted</span>.</h1>
-        <p class="lead">
-          Bahasa tujuan umum untuk alat pencarian, pemrosesan teks/JSON/CSV, skrip otomasi, dan
-          utilitas satu-biner. Pipeline nyata lexer → parser → type checker → C99, plus emisi
-          ARM64 langsung tanpa <code>cc</code>.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="/#install">Pasang krwg</a>
-          <a class="btn" href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">GitHub Wang</a>
+const stdModules = [
+  'base64', 'cookie', 'csv', 'datetime', 'diff', 'dns', 'dotenv', 'hmac',
+  'http', 'http_server', 'http_tls', 'json', 'jwt', 'kv', 'log', 'markdown',
+  'path', 'rate_limit', 'regex', 'semver', 'sha256', 'template', 'toml', 'url', 'uuid',
+];
+---
+<BaseLayout
+  title={`Wang (.wg) v${versions.wang}: Self-hosted compiler specification`}
+  description={`Wang (.wg) v${versions.wang} ships 25 pure-Wang stdlib modules, zero-cc 8-target compilation, DX tooling v2, 3 dogfooding apps, and verified benchmarks against clang and Rust.`}
+  current="wang"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="lockup" style="margin-bottom:16px;">
+        <img src="/assets/wang-lockup.svg" alt="Wang" width="180" height="44" style="height:40px;width:auto;">
+      </div>
+      <h1>Pure-Wang self-hosted compiler.<br>Tiny binaries, zero runtime bloat.</h1>
+      <p class="lede">
+        Version <strong>v{versions.wang}</strong>. Compiles directly from Wang Linear IR (<code>wang_ir</code>) with zero C compiler required across 6 native/C targets plus WASM/WASI, or emits optimized C99 via <code>wangc</code>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/playground">Open Playground</a>
+        <a class="btn btn-secondary" href="https://github.com/karawangdev/wang">Source on GitHub</a>
+        <a class="btn btn-secondary" href="/silo">Browse Silo libraries</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Verified benchmarks vs C and Rust (Apple Silicon).</h2>
+          <p class="section-lede">Identical checksums and stdout. Wang binaries are 16 KB (zero-cc) to 50 KB (wangc), versus 490 KB for Rust. Quiet-system medians shown where load variance occurred.</p>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="container">
-    <h2 class="section-title">Fitur utama</h2>
-    <p class="section-sub">Statis dengan inferensi lokal, tetapi tetap ringan dan tanpa runtime berat.</p>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Bahasa &amp; keamanan</h3>
-        <p>Struct, enum &amp; enum ber-tag (<code>Result</code>/<code>Option</code>), <code>match</code> ekshaustif, <code>?</code>, <code>defer</code>, <code>extern fn</code> FFI ke C/GPU, pemeriksaan bounds array, serta pembagian/modulo aman.</p>
-      </div>
-      <div class="card">
-        <h3>Performa &amp; biner</h3>
-        <p>Biner ~33 KB via C99; emisi Mach-O ARM64 16 KB tanpa compiler C. Stdlib memakai <code>mmap</code>, NEON, dan <code>pthread</code>; <code>fib(40)</code> setara C/Rust.</p>
-      </div>
-      <div class="card">
-        <h3>Tooling ramah AI &amp; UI</h3>
-        <p>Diagnostik &amp; outline <code>--json</code>, test runner, fuzz &amp; shrinker, <code>lsp</code>, formatter, cache build persisten, serta ekosistem UI native <code>wview</code> (69 KB), <code>wgpu</code> (34 KB), dan <code>wterm</code> (71 KB).</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="container">
-    <h2 class="section-title">Perintah &amp; alur kerja</h2>
-    <p class="section-sub">Perintah khusus Wang — <code>run</code>, <code>test</code>, <code>fuzz</code>, <code>cache</code>, <code>lsp</code> — diteruskan oleh <code>krwg</code> ke <code>wangc</code>.</p>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Proyek baru &amp; build</h3>
-        <pre><code>{cliCmd}</code></pre>
-      </div>
-      <div class="card">
-        <h3>Uji, analisis &amp; tooling</h3>
-        <pre><code>{toolCmd}</code></pre>
-      </div>
-    </div>
-    <p class="note">Angka tolok ukur dan metodologi lengkap ada di bagian <a href="/#benchmarks">Benchmark beranda</a> dan <code>llms.txt</code> Wang.</p>
-  </section>
-
-  <section class="container" id="tools">
-    <h2 class="section-title">20 Alat CLI Bawaan (<code>examples/</code>)</h2>
-    <p class="section-sub">Semua ditulis dengan Wang (<code>.wg</code>) dan dikompilasi ke biner native kecil sekali jalan.</p>
-    <div class="card">
-      <table class="cmd-table">
-        <tbody>
-          {cliTools.map((t) => (
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
             <tr>
-              <td><code>{t.name}</code> <span class="desc">{t.usage}</span></td>
-              <td class="desc">{t.desc}</td>
+              <th>Workload</th>
+              <th>Wang wang_ir (zero-cc)</th>
+              <th>Wang wangc (cc -O3)</th>
+              <th>C (clang -O3)</th>
+              <th>Rust 1.98.1 (-O3)</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {benchmarks.map((b) => (
+              <tr>
+                <td>
+                  <strong>{b.name}</strong>
+                  <div style="font-size:12px;color:var(--muted);">{b.note}</div>
+                </td>
+                <td class="num" style="color:var(--teal);">{b.ir}</td>
+                <td class="num" style="color:var(--amber);">{b.wc}</td>
+                <td class="num">{b.c}</td>
+                <td class="num">{b.rs}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-    <p class="note">
-      Lihat kode sumber lengkapnya di{' '}
-      <a href="https://github.com/karawangdev/wang/tree/main/examples" target="_blank" rel="noopener">github.com/karawangdev/wang/tree/main/examples</a>.
-    </p>
   </section>
 
-  <section class="container">
-    <div class="card">
-      <h3>Jelajahi lebih lanjut</h3>
-      <p>
-        <a href="https://github.com/karawangdev/wang" target="_blank" rel="noopener">github.com/karawangdev/wang</a>
-        {' · '}
-        <a href="https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt" target="_blank" rel="noopener">llms.txt Wang</a>
-      </p>
-      <p><a href="/">← Kembali ke beranda krwg</a>{' · '}<a href="/kara">Buka halaman Kara →</a></p>
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>Target coverage (40 portable examples).</h2>
+          <p class="section-lede">Verified on real GitHub Actions runners (ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm) and Apple Silicon.</p>
+        </div>
+      </div>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Target</th>
+              <th>Output Format</th>
+              <th>Examples</th>
+              <th>Verified Highlights</th>
+            </tr>
+          </thead>
+          <tbody>
+            {targets.map((t) => (
+              <tr>
+                <td class="num" style="color:var(--amber);">{t.target}</td>
+                <td>{t.fmt}</td>
+                <td class="num" style="color:var(--teal);">{t.ex}</td>
+                <td>{t.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>25 built-in std/ modules.</h2>
+          <p class="section-lede">No install step, selectively linked. External third-party libraries live in <a href="/silo">Silo</a> so <code>std/</code> stays compact and stable.</p>
+        </div>
+      </div>
+
+      <div class="contrib-repos">
+        {stdModules.map((m) => (
+          <a class="repo-chip" href={`https://github.com/karawangdev/wang/blob/main/std/${m}.wg`}>
+            <span>std/{m}.wg</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+          <h2>DX tooling and 3 dogfooding apps.</h2>
+          <p class="section-lede">All authored in pure Wang and compiled into standalone stripped native binaries.</p>
+        </div>
+      </div>
+
+      <div class="eco-grid-2">
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>Tool</th><th>Size</th><th>Capabilities</th></tr></thead>
+            <tbody>
+              <tr><td class="num">wang_lsp</td><td class="num">130 KB</td><td>12 LSP methods, live didChange diagnostics, rename, formatting, 107 completions</td></tr>
+              <tr><td class="num">wang_pkg</td><td class="num">114 KB</td><td>Silo (sync/search/info/add), std/toml, std/semver, SHA-256 wang.lock</td></tr>
+              <tr><td class="num">wang_fmt</td><td class="num">50 KB</td><td>Idempotent 4-space brace formatter with --check, --write, and --diff</td></tr>
+              <tr><td class="num">wang_test</td><td class="num">50 KB</td><td>*_test.wg runner with --filter, --skip, timing ms, and --json</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead><tr><th>App (apps/)</th><th>Size</th><th>What it proves</th></tr></thead>
+            <tbody>
+              <tr><td class="num">tap_lint.wg</td><td class="num">82 KB</td><td>Validates real homebrew-tap formulas (4/4 OK), regex &#123;64&#125;, --bump diff</td></tr>
+              <tr><td class="num">wang_site.wg</td><td class="num">82 KB</td><td>Static docs/blog generator with frontmatter, XSS escaping, sitemap.xml (31 ms)</td></tr>
+              <tr><td class="num">notes_api.wg</td><td class="num">115 KB</td><td>SQLite3 + JWT HS256 + rate limiting + kqueue/epoll + JSON logs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
