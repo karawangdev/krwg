@@ -24,6 +24,18 @@
     "desc": "AI-friendly zero-dep CLI pack: progress bar, spinner, banners, status lines, confirm parsing, truncation, KV align"
   },
   {
+    "name": "silo-cron",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-cron/lib.wg",
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "lang": "wg",
+    "category": "util",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep 5-field cron validator and matcher (*, */step, ranges, comma lists, next minute)"
+  },
+  {
     "name": "silo-db",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-db/lib.wg",
@@ -60,6 +72,18 @@
     "desc": "AI-friendly zero-dep ops pack: systemd/launchd generators, Discord/Telegram webhook JSON payloads, cron field matcher"
   },
   {
+    "name": "silo-svg",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-svg/lib.wg",
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "lang": "wg",
+    "category": "util",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep SVG pack: shields-style badges, sparklines, and horizontal bar charts with XML escaping"
+  },
+  {
     "name": "silo-text",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-text/lib.wg",
@@ -94,6 +118,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep web/API pack: :param route matcher, HTTP/1.1 JSON & text builders, security headers, CORS, HTML escape"
+  },
+  {
+    "name": "silo-webhook",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-webhook/lib.wg",
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "lang": "wg",
+    "category": "crypto",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep webhook pack: constant-time compare, GitHub/Stripe/Slack signature parsers, replay skew check"
   },
   {
     "name": "wgpu",
