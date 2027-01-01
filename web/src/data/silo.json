@@ -72,6 +72,18 @@
     "desc": "AI-friendly zero-dep ops pack: systemd/launchd generators, Discord/Telegram webhook JSON payloads, cron field matcher"
   },
   {
+    "name": "silo-s3",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-s3/lib.wg",
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "lang": "wg",
+    "category": "net",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep S3/R2 SigV4 pack: URI encoder, canonical request, string-to-sign, and Authorization header builders"
+  },
+  {
     "name": "silo-svg",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-svg/lib.wg",
@@ -94,6 +106,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep text pack: slugify, snake_case, camelCase, multiline indent, word wrap"
+  },
+  {
+    "name": "silo-tui",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-tui/lib.wg",
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "lang": "wg",
+    "category": "cli",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep TUI pack: ASCII boxes, NO_COLOR badges, dividers, checklists, and percentage meters"
   },
   {
     "name": "silo-validate",
