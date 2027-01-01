@@ -671,10 +671,12 @@
 }
 .playground-frame {
   width: 100%;
-  min-height: 76vh;
+  height: min(760px, 76vh);
+  min-height: 460px;
   border: 1px solid var(--control);
   border-radius: 4px;
   background: var(--bg);
+  overscroll-behavior: auto;
 }
 
 /* Subpage hero tightening */
