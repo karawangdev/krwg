@@ -60,6 +60,18 @@
     "desc": "AI-friendly zero-dep DB pack: parameterized SQL builders, safe identifiers, pagination math, WAL & migration SQL helpers"
   },
   {
+    "name": "silo-gguf",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-gguf/lib.wg",
+    "version": "0.8.0",
+    "tag": "v0.8.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang GGUF v2/v3 header/metadata parser, IEEE-754 f16 decoder, and Q8_0 block dequantizer"
+  },
+  {
     "name": "silo-i18n",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-i18n/lib.wg",
@@ -99,13 +111,13 @@
     "name": "silo-ml",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-ml/lib.wg",
-    "version": "0.7.0",
-    "tag": "v0.7.0",
+    "version": "0.8.0",
+    "tag": "v0.8.0",
     "lang": "wg",
     "category": "ai",
     "license": "MIT",
     "author": "karawangdev",
-    "desc": "Zero-dep pure-Wang ML library: matmul, activations, softmax, losses, OLS regression, KNN, K-Means, autograd tape, Q8 quantization, and SGD"
+    "desc": "Zero-dep pure-Wang ML: matmul, OLS/KNN/K-Means, autograd tape, Adam, 2-layer XOR MLP backprop, Conv2D/MaxPool2D, and Q8 quantization"
   },
   {
     "name": "silo-oauth",
@@ -178,6 +190,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep S3/R2 SigV4 pack: URI encoder, canonical request, string-to-sign, and Authorization header builders"
+  },
+  {
+    "name": "silo-safetensors",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-safetensors/lib.wg",
+    "version": "0.8.0",
+    "tag": "v0.8.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang Hugging Face .safetensors parser, writer, and IEEE-754 f32 codec"
   },
   {
     "name": "silo-sse",
