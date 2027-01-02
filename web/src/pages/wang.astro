@@ -23,14 +23,17 @@ const targets = [
 ];
 
 const stdModules = [
-  'base64', 'cookie', 'csv', 'datetime', 'diff', 'dns', 'dotenv', 'hmac',
-  'http', 'http_server', 'http_tls', 'json', 'jwt', 'kv', 'log', 'markdown',
-  'path', 'rate_limit', 'regex', 'semver', 'sha256', 'template', 'toml', 'url', 'uuid',
+  'base64', 'bit', 'color', 'cookie', 'csv', 'datetime', 'diff', 'dns',
+  'dotenv', 'duration', 'flags', 'glob', 'heap', 'hex', 'hmac', 'http',
+  'http_server', 'http_tls', 'ini', 'json', 'jwt', 'kv', 'log', 'markdown',
+  'math', 'path', 'queue', 'rand', 'rate_limit', 'regex', 'retry', 'semver',
+  'set', 'sha256', 'size', 'sort', 'stats', 'str', 'table', 'template',
+  'toml', 'url', 'uuid',
 ];
 ---
 <BaseLayout
   title={`Wang (.wg) v${versions.wang}: Self-hosted compiler specification`}
-  description={`Wang (.wg) v${versions.wang} ships 25 pure-Wang stdlib modules, zero-cc 8-target compilation, DX tooling v2, 3 dogfooding apps, and verified benchmarks against clang and Rust.`}
+  description={`Wang (.wg) v${versions.wang} ships 43 frozen pure-Wang stdlib modules, zero-cc 8-target compilation, DX tooling v2, 3 dogfooding apps, and verified benchmarks against clang and Rust.`}
   current="wang"
 >
   <section class="page-hero">
@@ -133,7 +136,7 @@ const stdModules = [
         <span class="section-num">03</span>
         <div>
           <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
-          <h2>25 built-in std/ modules.</h2>
+          <h2>43 frozen std/ modules.</h2>
           <p class="section-lede">No install step, selectively linked. External third-party libraries live in <a href="/silo">Silo</a> so <code>std/</code> stays compact and stable.</p>
         </div>
       </div>

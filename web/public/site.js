@@ -142,4 +142,31 @@
     }
     applyFilter();
   }
+
+  // Docs sidebar active-section tracking (scroll spy)
+  const docLinks = Array.from(document.querySelectorAll('.docs-nav a[href^="#"]'));
+  if (docLinks.length && 'IntersectionObserver' in window) {
+    const map = new Map();
+    docLinks.forEach((a) => {
+      const id = a.getAttribute('href').slice(1);
+      const sec = document.getElementById(id);
+      if (sec) map.set(sec, a);
+    });
+    const setActive = (active) => {
+      docLinks.forEach((a) => {
+        if (a === active) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const obs = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) {
+        const link = map.get(visible[0].target);
+        if (link) setActive(link);
+      }
+    }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+    map.forEach((_link, sec) => obs.observe(sec));
+  }
 })();

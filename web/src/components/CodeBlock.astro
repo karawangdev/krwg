@@ -1,0 +1,53 @@
+---
+interface Props {
+  id: string;
+  label?: string;
+  code: string;
+  lang?: 'wang' | 'sh' | 'text';
+  output?: string;
+}
+
+const { id, label = 'example.wg', code, lang = 'wang', output } = Astro.props;
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlightWang(src: string): string {
+  const re = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|f"(?:\\.|[^"\\])*")|\b(fn|let|var|if|else|for|in|while|loop|return|struct|enum|impl|match|defer|import|break|continue|const|true|false|self)\b|\b(i64|f64|str|bool|void|int|float|map)\b|\b(\d+(?:\.\d+)?)\b/g;
+  let out = '';
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src)) !== null) {
+    out += escapeHtml(src.slice(last, m.index));
+    const tok = escapeHtml(m[0]);
+    if (m[1]) out += `<span class="tok-cmt">${tok}</span>`;
+    else if (m[2]) out += `<span class="tok-str">${tok}</span>`;
+    else if (m[3]) out += `<span class="tok-kw">${tok}</span>`;
+    else if (m[4]) out += `<span class="tok-ty">${tok}</span>`;
+    else out += `<span class="tok-num">${tok}</span>`;
+    last = re.lastIndex;
+  }
+  out += escapeHtml(src.slice(last));
+  return out;
+}
+
+const rendered = lang === 'wang' ? highlightWang(code.trimEnd()) : escapeHtml(code.trimEnd());
+---
+<div class="doc-code">
+  <div class="doc-code-head">
+    <span class="doc-code-label">{label}</span>
+    <button class="copy-sm" type="button" data-copy-target={id}>Copy</button>
+  </div>
+  <pre class="doc-pre"><code id={id} set:html={rendered}></code></pre>
+  {output && (
+    <div class="doc-out">
+      <span class="doc-out-label">Output</span>
+      <pre><code>{output.trimEnd()}</code></pre>
+    </div>
+  )}
+</div>

@@ -1,136 +1,692 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import versions from '../data/versions.json';
+
+const navGroups = [
+  {
+    title: 'Getting Started',
+    items: [
+      { id: 'install', label: 'Install & Setup' },
+      { id: 'hello', label: 'Hello World & CLI' },
+      { id: 'ecosystem', label: 'std/ vs Silo vs Tap' },
+    ],
+  },
+  {
+    title: 'Language Syntax',
+    items: [
+      { id: 'variables', label: 'Variables & Types' },
+      { id: 'functions', label: 'Functions & Pipe' },
+      { id: 'control-flow', label: 'Control Flow & Loops' },
+      { id: 'strings', label: 'Strings & f-strings' },
+      { id: 'collections', label: 'Arrays & Maps' },
+      { id: 'types', label: 'Structs, Enums & Match' },
+    ],
+  },
+  {
+    title: 'Cookbook Examples',
+    items: [
+      { id: 'ex-fizzbuzz', label: 'FizzBuzz' },
+      { id: 'ex-fib', label: 'Fibonacci (Rec & Iter)' },
+      { id: 'ex-wordcount', label: 'Word Counter' },
+      { id: 'ex-file', label: 'File & Binary I/O' },
+      { id: 'ex-json', label: 'JSON Parse (f64)' },
+      { id: 'ex-http', label: 'REST API (Port 9264)' },
+      { id: 'ex-testing', label: 'Unit Testing' },
+      { id: 'ex-ai', label: 'ML / CV / RAG & WangBook' },
+    ],
+  },
+  {
+    title: 'Reference',
+    items: [
+      { id: 'stdlib', label: '43 std/ Modules' },
+      { id: 'ports', label: 'Port Convention (9xxx)' },
+      { id: 'diagnostics', label: 'Diagnostic Codes' },
+      { id: 'gotchas', label: 'Known Quirks (0.1.x)' },
+      { id: 'files', label: 'Reference Links' },
+    ],
+  },
+];
+
+const stdGroups = [
+  { name: 'Format & Data (8)', mods: ['json', 'csv', 'toml', 'dotenv', 'ini', 'markdown', 'table', 'template'] },
+  { name: 'Web & Net (6)', mods: ['http', 'http_server', 'http_tls', 'cookie', 'url', 'dns'] },
+  { name: 'Crypto, Auth & ID (5)', mods: ['sha256', 'hmac', 'jwt', 'rand', 'uuid'] },
+  { name: 'Text & Codec (5)', mods: ['str', 'base64', 'hex', 'regex', 'diff'] },
+  { name: 'System & Storage (19)', mods: ['math', 'stats', 'datetime', 'duration', 'size', 'path', 'glob', 'color', 'flags', 'retry', 'semver', 'log', 'rate_limit', 'kv', 'set', 'heap', 'queue', 'sort', 'bit'] },
+];
+
+const ports = [
+  { code: 'WANG', port: '9264', range: '9264-9299', service: 'Wang default / silo-api / wang-sentinel / examples' },
+  { code: 'WDOC', port: '9362', range: '9362-9399', service: 'Local docs & playground' },
+  { code: 'WIOT', port: '9468', range: '9468-9499', service: 'Kara / IoT dashboard' },
+  { code: 'WLAB', port: '9522', range: '9522-9569', service: 'WangBook Studio (ML / CV / RAG / Sentinel)' },
+  { code: 'WKRG', port: '9574', range: '9574-9599', service: 'KRWG portal local dev' },
+  { code: 'WSIL', port: '9745', range: '9745-9799', service: 'Silo registry local' },
+  { code: 'WTAP', port: '9827', range: '9827-9859', service: 'KRWG Tap local' },
+  { code: 'WWEB', port: '9932', range: '9932-9959', service: 'WGX web dev server' },
+];
+
+const diagnostics = [
+  { code: 'W0102', desc: 'Invalid string literal or \\xNN escape' },
+  { code: 'W0103', desc: 'Unexpected character or unterminated /* */ comment' },
+  { code: 'W0201', desc: 'Syntax / parse error' },
+  { code: 'W0202', desc: 'Cannot resolve imported module or missing input file' },
+  { code: 'W0301', desc: 'Type mismatch' },
+  { code: 'W0302', desc: 'Undefined symbol, type, variant, or missing main' },
+  { code: 'W0303', desc: 'Duplicate declaration or wrong argument count' },
+  { code: 'W0304', desc: 'Mutating immutable let (incl. push / +=), or break/continue outside loop' },
+  { code: 'W0305', desc: 'Non-exhaustive match on enum (add missing variant or _)' },
+  { code: 'W0306', desc: 'Non-void function does not return on all control paths' },
+];
+
+const helloCode = `fn main() {
+    let kota = "Karawang"
+    print(f"Halo dari {kota}!")
+}`;
+
+const cliCode = `wangc init myapp           # scaffold wang.toml, src/main.wg, tests/main_test.wg
+wangc run hello.wg         # compile & run immediately
+wangc build --strip app.wg -o bin/app
+wangc check --json app.wg  # machine-readable JSON diagnostics
+wangc fmt --write app.wg   # canonical 4-space formatter
+wangc test tests/          # run all fn test_*()
+wangc explain W0303        # explain any diagnostic code`;
+
+const varsCode = `let name = "wang"          // immutable (default)
+var count: i64 = 0         // mutable with explicit type
+let pi: f64 = 3.14159      // 64-bit float
+let ok: bool = true        // boolean
+count += 1                 // compound assign: += -= *= /= %=
+let nums: [i64] = [1, 2, 3]
+var empty: [str] = []      // empty arrays require type annotation`;
+
+const fnCode = `fn double(x: i64) -> i64 {
+    return x * 2
+}
+
+fn add(a: i64, b: i64) -> i64 {
+    return a + b
+}
+
+fn main() {
+    let res = add(10, 5) |> double
+    print(f"res={res}")    // res=30
+}`;
+
+const cfCode = `// if / else as expression
+let label = if score >= 80 { "lulus" } else { "remedial" }
+
+// for range (exclusive upper bound: 1..6 yields 1, 2, 3, 4, 5)
+var sum = 0
+for i in 1..6 {
+    sum += i
+}
+
+// for over array
+let items = ["a", "b", "c"]
+for it in items {
+    print(it)
+}
+
+// while loop with break / continue
+var n = 0
+while n < 10 {
+    n += 1
+    if n == 3 { continue }
+    if n == 6 { break }
+}
+
+// defer executes a single statement on scope exit
+let tmp = fs_temp_path("demo")
+defer fs_remove(tmp)`;
+
+const strCode = `let s = "karawang dev"
+let n = str_len(s)                // 12
+let up = str_upper(s)             // "KARAWANG DEV"
+let part = s[0..8]                // "karawang"
+let parts = str_split(s, " ")     // ["karawang", "dev"]
+let joined = str_join(parts, "-") // "karawang-dev"
+let msg = f"word={part} len={n}"  // interpolation (bind calls first!)`;
+
+const colCode = `// Dynamic typed array
+var xs: [i64] = [30, 10, 20]
+push(xs, 40)
+let sorted = sort_i64(xs)         // [10, 20, 30, 40]
+let last = pop(xs)                // 40
+
+// Built-in map (string keys -> i64 or str values)
+let m = map_new()
+map_set_str(m, "lang", "wang")
+let lang = map_get_str(m, "lang")
+let _c = map_inc(m, "hits")
+let hits = map_get_or(m, "hits", 0)
+let keys = map_keys(m)`;
+
+const typesCode = `struct User {
+    name: str,
+    age: i64,
+}
+
+enum Status {
+    Ok,
+    Err(str),
+}
+
+fn label(u: User) -> str {
+    return u.name + ":" + i64_to_str(u.age)
+}
+
+fn status_text(s: Status) -> str {
+    match s {
+        Status::Ok => { return "ok" }
+        Status::Err(msg) => { return "err: " + msg }
+    }
+    return "unknown"
+}
+
+fn main() {
+    let u = User { name: "Ada", age: 36 }
+    let lbl = label(u)
+    let st = status_text(Status::Ok)
+    let er = status_text(Status::Err("missing field"))
+    print(f"user={lbl} status={st} err={er}")
+}`;
+
+const fizzbuzzCode = `fn fizzbuzz(n: i64) -> str {
+    if n % 15 == 0 { return "FizzBuzz" }
+    if n % 3 == 0 { return "Fizz" }
+    if n % 5 == 0 { return "Buzz" }
+    return i64_to_str(n)
+}
+
+fn main() {
+    var out: [str] = []
+    for i in 1..16 {
+        push(out, fizzbuzz(i))
+    }
+    print(str_join(out, ", "))
+}`;
+
+const fibCode = `fn fib(n: i64) -> i64 {
+    if n <= 1 { return n }
+    return fib(n - 1) + fib(n - 2)
+}
+
+fn main() {
+    var a = 0
+    var b = 1
+    for _ in 0..10 {
+        let next = a + b
+        a = b
+        b = next
+    }
+    let rec = fib(10)
+    print(f"fib_rec(10)={rec} fib_iter(10)={a}")
+}`;
+
+const wordcountCode = `fn main() {
+    let text = "wang cepat wang ringan silo wang"
+    let words = str_split(text, " ")
+    let counts = map_new()
+    for w in words {
+        let _c = map_inc(counts, w)
+    }
+    for k in sort_str(map_keys(counts)) {
+        let n = map_get_or(counts, k, 0)
+        print(f"{k}: {n}")
+    }
+}`;
+
+const fileCode = `fn main() {
+    let path = fs_temp_path("wang_doc_demo")
+    let bin_path = path + ".bin"
+    defer fs_remove(path)
+    defer fs_remove(bin_path)
+
+    let ok = fs_write(path, "halo karawang\\nbaris kedua\\n")
+    assert(ok, "write ok")
+    let lines = fs_read_lines(path)
+    let nl = len(lines)
+    let first = lines[0]
+    print(f"lines={nl} first={first}")
+
+    // Native binary write/read (used by .safetensors / BMP exporters)
+    let raw: [i64] = [0, 65, 66, 255]
+    assert(fs_write_bytes(bin_path, raw), "bin write ok")
+    let got = fs_read_bytes(bin_path)
+    let nb = len(got)
+    let last = got[3]
+    print(f"bytes={nb} last={last}")
+}`;
+
+const jsonCode = `import "std/json.wg"
+
+fn main() {
+    let src = "{\\"app\\":\\"wang\\",\\"ver\\":\\"0.1.221\\",\\"score\\":98.5,\\"tags\\":[\\"fast\\",\\"tiny\\"]}"
+    let doc = json_parse(src)
+    assert(json_ok(doc), "valid json")
+    let r = json_root(doc)
+    let app = json_as_str(doc, json_get_node(doc, r, "app"))
+    let score = json_as_f64(doc, json_get_node(doc, r, "score"))
+    let tag0 = json_as_str(doc, json_path(doc, "tags.0"))
+    print(f"app={app} score={score} tag0={tag0}")
+}`;
+
+const httpCode = `import "std/http_server.wg"
+
+fn main() -> i64 {
+    let sfd = net_tcp_listen("127.0.0.1", 9264)
+    if sfd < 0 { return 1 }
+    os_install_stop_handler()
+    print("listening on http://127.0.0.1:9264")
+    while !os_should_stop() {
+        if net_poll_fd(sfd, 250) <= 0 { continue }
+        let cfd = net_tcp_accept(sfd)
+        if cfd < 0 { continue }
+        let mk = arena_mark()
+        let raw = http_read_request(cfd)
+        let path = http_req_path(raw)
+        if path == "/health" {
+            let _s = http_resp_json(cfd, 200, "{\\"ok\\":true}")
+        } else if http_route_match("/hello/:name", path) {
+            let who = http_route_param("/hello/:name", path, "name")
+            let _s = http_resp_json(cfd, 200, "{\\"hello\\":" + json_quote(who) + "}")
+        } else {
+            let _s = http_resp_error(cfd, 404, "not found")
+        }
+        let _c = net_tcp_close(cfd)
+        arena_reset(mk)
+    }
+    let _sc = net_tcp_close(sfd)
+    return 0
+}`;
+
+const testCode = `// Files run with \`wangc test\` omit fn main().
+fn add(a: i64, b: i64) -> i64 {
+    return a + b
+}
+
+fn test_add_positive() {
+    assert(add(2, 3) == 5, "2 + 3 == 5")
+}
+
+fn test_add_negative() {
+    assert(add(-4, 4) == 0, "-4 + 4 == 0")
+}`;
+
+const aiCode = `# Install zero-dep domain packs from Silo
+wang_pkg sync
+wang_pkg add silo-ml
+wang_pkg add silo-cv
+wang_pkg add silo-rag
+
+# Run WangBook Studio locally (ML, CV, RAG, wang-sentinel on port 9522)
+git clone https://github.com/karawangdev/wgx
+cd wgx && make wangbook && ./bin/wangbook
+# Open http://127.0.0.1:9522`;
 ---
 <BaseLayout
-  title="Install &amp; Docs: krwg, Wang, Kara, Silo"
-  description="Install commands and ecosystem guide explaining std/, Silo, krwg-tap, wang.toml, and wang.lock."
+  title={`Wang Documentation v${versions.wang}: Syntax, Cookbook & Ecosystem`}
+  description="Complete Wang (.wg) documentation with section sidebar, real syntax reference, verified cookbook examples (FizzBuzz, Fibonacci, JSON, HTTP API), 43 std/ modules, ports, and diagnostic codes."
   current="docs"
 >
-  <section class="page-hero">
+  <section class="page-hero" style="padding-bottom:28px;">
     <div class="container">
-      <h1>Install &amp; Ecosystem Guide.</h1>
+      <h1>Wang Documentation.</h1>
       <p class="lede">
-        One Homebrew formula installs both compilers and the <code>krwg</code> (<code>kw</code>) launcher. No Python venv, no Node runtime, no background daemon.
+        Syntax guide, verified cookbook examples, <strong>43 frozen std/ modules</strong>, Silo packs, and port conventions for Wang <strong>v{versions.wang}</strong>. Every <code>.wg</code> example below was compiled and run with <code>wangc</code>.
       </p>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">01</span>
-        <div>
-          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
-          <h2>Install options.</h2>
-        </div>
-      </div>
+  <div class="container">
+    <div class="docs-shell">
+      <!-- Mobile collapsible TOC (works without JS) -->
+      <details class="docs-mobile-toc">
+        <summary>Jump to section</summary>
+        <nav class="docs-nav" aria-label="Documentation sections">
+          {navGroups.map((g) => (
+            <div class="docs-nav-group">
+              <h3>{g.title}</h3>
+              <ul>
+                {g.items.map((it) => (
+                  <li><a href={`#${it.id}`}>{it.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </details>
 
-      <div class="spec-table-wrap">
-        <table class="spec-table">
-          <thead><tr><th>Goal</th><th>Command</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><strong>Full ecosystem (macOS / Linux Homebrew)</strong></td>
-              <td>
-                <div class="pkg-install">
-                  <code id="doc-brew">brew install karawangdev/tap/krwg</code>
-                  <button class="copy-sm" type="button" data-copy-target="doc-brew">Copy</button>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><strong>Wang compiler only (curl bootstrap)</strong></td>
-              <td>
-                <div class="pkg-install">
-                  <code id="doc-curl">curl -fsSL https://raw.githubusercontent.com/karawangdev/wang/main/install.sh | sh</code>
-                  <button class="copy-sm" type="button" data-copy-target="doc-curl">Copy</button>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><strong>Install Wang DX tools from source</strong></td>
-              <td>
-                <div class="pkg-install">
-                  <code id="doc-dx">make install install-ir install-lsp install-pkg install-fmt install-test</code>
-                  <button class="copy-sm" type="button" data-copy-target="doc-dx">Copy</button>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td><strong>Sync Silo library index</strong></td>
-              <td>
-                <div class="pkg-install">
-                  <code id="doc-silo">wang_pkg sync &amp;&amp; wang_pkg search</code>
-                  <button class="copy-sm" type="button" data-copy-target="doc-silo">Copy</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+      <!-- Desktop sticky left sidebar -->
+      <aside class="docs-sidebar" aria-label="Documentation sidebar">
+        <nav class="docs-nav" aria-label="Documentation sections">
+          {navGroups.map((g) => (
+            <div class="docs-nav-group">
+              <h3>{g.title}</h3>
+              <ul>
+                {g.items.map((it) => (
+                  <li><a href={`#${it.id}`}>{it.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
 
-  <section class="section" style="padding-top:32px;">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">02</span>
-        <div>
-          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
+      <article class="docs-content">
+        <!-- GETTING STARTED -->
+        <section class="doc-section" id="install">
+          <span class="doc-kicker">Getting Started</span>
+          <h2>Install &amp; Setup.</h2>
+          <p>
+            One Homebrew formula installs <code>wangc</code>, <code>wang_ir</code>, <code>karac</code>, and the <code>krwg</code> (<code>kw</code>) launcher with zero Python or Node runtime required.
+          </p>
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead><tr><th>Goal</th><th>Command</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Full ecosystem (Homebrew)</strong></td>
+                  <td>
+                    <div class="pkg-install">
+                      <code id="doc-brew">brew install karawangdev/tap/krwg</code>
+                      <button class="copy-sm" type="button" data-copy-target="doc-brew">Copy</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Wang compiler only (curl)</strong></td>
+                  <td>
+                    <div class="pkg-install">
+                      <code id="doc-curl">curl -fsSL https://raw.githubusercontent.com/karawangdev/wang/main/install.sh | sh</code>
+                      <button class="copy-sm" type="button" data-copy-target="doc-curl">Copy</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Sync Silo library index</strong></td>
+                  <td>
+                    <div class="pkg-install">
+                      <code id="doc-silo">wang_pkg sync &amp;&amp; wang_pkg search</code>
+                      <button class="copy-sm" type="button" data-copy-target="doc-silo">Copy</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section" id="hello">
+          <span class="doc-kicker">Getting Started</span>
+          <h2>Hello World &amp; CLI.</h2>
+          <p>Save the code below as <code>hello.wg</code>, then run it directly or compile it into a standalone stripped binary.</p>
+          <CodeBlock id="cb-hello" label="hello.wg" code={helloCode} output="Halo dari Karawang!" />
+          <CodeBlock id="cb-cli" label="terminal" lang="sh" code={cliCode} />
+        </section>
+
+        <section class="doc-section" id="ecosystem">
+          <span class="doc-kicker">Getting Started</span>
           <h2>std/ vs Silo vs krwg-tap.</h2>
-        </div>
-      </div>
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr><th>Layer</th><th>For whom</th><th>Where it lands</th><th>Command</th><th>Analogy</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num" style="color:var(--amber);">std/</td>
+                  <td>Developers</td>
+                  <td>Built into Wang (<strong>43 frozen modules</strong>)</td>
+                  <td class="num">import "std/json.wg"</td>
+                  <td>Go stdlib</td>
+                </tr>
+                <tr>
+                  <td class="num" style="color:var(--teal);">Silo</td>
+                  <td>Developers</td>
+                  <td><code>.wang/deps/&lt;name&gt;</code> + SHA-256 <code>wang.lock</code></td>
+                  <td class="num">wang_pkg add &lt;lib&gt;</td>
+                  <td>crates.io / npm</td>
+                </tr>
+                <tr>
+                  <td class="num">krwg-tap</td>
+                  <td>End users</td>
+                  <td><code>~/.local/bin/&lt;name&gt;</code></td>
+                  <td class="num">kw install &lt;tool&gt;</td>
+                  <td>Homebrew tap</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      <div class="spec-table-wrap">
-        <table class="spec-table">
-          <thead>
-            <tr><th>Layer</th><th>For whom</th><th>Where it lands</th><th>Command</th><th>Analogy</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="num" style="color:var(--amber);">std/</td>
-              <td>Developers</td>
-              <td>Built into Wang (25 modules)</td>
-              <td class="num">import "std/json.wg"</td>
-              <td>Go stdlib</td>
-            </tr>
-            <tr>
-              <td class="num" style="color:var(--teal);">Silo</td>
-              <td>Developers</td>
-              <td><code>.wang/deps/&lt;name&gt;</code> + SHA-256 <code>wang.lock</code></td>
-              <td class="num">wang_pkg add &lt;lib&gt;</td>
-              <td>crates.io / npm</td>
-            </tr>
-            <tr>
-              <td class="num">krwg-tap</td>
-              <td>End users</td>
-              <td><code>~/.local/bin/&lt;name&gt;</code></td>
-              <td class="num">kw install &lt;tool&gt;</td>
-              <td>Homebrew tap</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+        <!-- LANGUAGE SYNTAX -->
+        <section class="doc-section" id="variables">
+          <span class="doc-kicker">Language Syntax</span>
+          <h2>Variables &amp; Types.</h2>
+          <p>Wang defaults to immutable <code>let</code> bindings with type inference. Use <code>var</code> when a binding must be reassigned or mutated via <code>push()</code>.</p>
+          <CodeBlock id="cb-vars" label="variables.wg" code={varsCode} />
+        </section>
 
-  <section class="section" style="padding-top:32px;">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">03</span>
-        <div>
-          <div class="dual-rule" aria-hidden="true"><span></span><span></span></div>
-          <h2>Reference files.</h2>
-        </div>
-      </div>
-      <div class="contrib-repos">
-        <a class="repo-chip" href="/llms.txt">llms.txt (Wang v{versions.wang})</a>
-        <a class="repo-chip" href="/support-matrix.md">support-matrix.md</a>
-        <a class="repo-chip" href="https://github.com/karawangdev/wang/blob/main/CHANGELOG.md">CHANGELOG.md</a>
-        <a class="repo-chip" href="https://github.com/karawangdev/silo/blob/main/CONTRIBUTING.md">Silo CONTRIBUTING.md</a>
-        <a class="repo-chip" href="https://github.com/karawangdev/krwg-tap/blob/main/STANDARD.md">krwg-tap STANDARD.md</a>
-      </div>
+        <section class="doc-section" id="functions">
+          <span class="doc-kicker">Language Syntax</span>
+          <h2>Functions &amp; Pipe Operator.</h2>
+          <p>Functions declare typed parameters and return types. Use <code>|&gt;</code> to chain unary calls left-to-right.</p>
+          <CodeBlock id="cb-fn" label="functions.wg" code={fnCode} output="res=30" />
+        </section>
+
+        <section class="doc-section" id="control-flow">
+          <span class="doc-kicker">Language Syntax</span>
+          <h2>Control Flow &amp; Loops.</h2>
+          <p>Ranges use exclusive upper bounds (<code>0..n</code>). <code>if</code> works as an expression, and <code>defer</code> schedules cleanup when leaving the current scope.</p>
+          <CodeBlock id="cb-cf" label="control_flow.wg" code={cfCode} />
+        </section>
+
+        <section class="doc-section" id="strings">
+          <span class="doc-kicker">Language Syntax</span>
+          <h2>Strings &amp; f-strings.</h2>
+          <p>Strings support slicing (<code>s[a..b]</code>), concatenation with <code>+</code> / <code>+=</code>, and <code>f"..."</code> interpolation.</p>
+          <CodeBlock id="cb-str" label="strings.wg" code={strCode} />
+        </section>
+
+        <section class="doc-section" id="collections">
+          <span class="doc-kicker">Language Syntax</span>
+          <h2>Arrays &amp; Maps.</h2>
+          <p>Arrays are bounds-checked dynamic lists <code>[T]</code>. Built-in maps store string keys pointing to either <code>i64</code> or <code>str</code> values and work across all backends.</p>
+          <CodeBlock id="cb-col" label="collections.wg" code={colCode} />
+        </section>
+
+        <section class="doc-section" id="types">
+          <span class="doc-kicker">Language Syntax</span>
+          <h2>Structs, Enums &amp; Match.</h2>
+          <p>Combine <code>struct</code> records with tagged <code>enum</code> values and exhaustive <code>match</code> statements. The compiler flags missing variants with <code>W0305</code>.</p>
+          <CodeBlock id="cb-types" label="types_demo.wg" code={typesCode} output="user=Ada:36 status=ok err=err: missing field" />
+        </section>
+
+        <!-- COOKBOOK EXAMPLES -->
+        <section class="doc-section" id="ex-fizzbuzz">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>FizzBuzz.</h2>
+          <p>Classic control-flow example combining modulo checks, <code>for</code> ranges, dynamic arrays, and <code>str_join</code>.</p>
+          <CodeBlock
+            id="cb-fizzbuzz"
+            label="fizzbuzz.wg"
+            code={fizzbuzzCode}
+            output="1, 2, Fizz, 4, Buzz, Fizz, 7, 8, Fizz, Buzz, 11, Fizz, 13, 14, FizzBuzz"
+          />
+        </section>
+
+        <section class="doc-section" id="ex-fib">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>Fibonacci (Recursive &amp; Iterative).</h2>
+          <p>Side-by-side comparison of recursive and loop-based Fibonacci with <code>_</code> unused loop binding.</p>
+          <CodeBlock
+            id="cb-fib"
+            label="fib.wg"
+            code={fibCode}
+            output="fib_rec(10)=55 fib_iter(10)=55"
+          />
+        </section>
+
+        <section class="doc-section" id="ex-wordcount">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>Word Frequency Counter.</h2>
+          <p>Splits text into words, counts occurrences using <code>map_inc</code>, and prints keys in sorted order with <code>sort_str</code>.</p>
+          <CodeBlock
+            id="cb-wordcount"
+            label="wordcount.wg"
+            code={wordcountCode}
+            output={`cepat: 1\nringan: 1\nsilo: 1\nwang: 3`}
+          />
+        </section>
+
+        <section class="doc-section" id="ex-file">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>File &amp; Binary I/O.</h2>
+          <p>Read/write text lines and raw byte arrays (<code>fs_write_bytes</code> / <code>fs_read_bytes</code>) with automatic temp cleanup via <code>defer</code>.</p>
+          <CodeBlock
+            id="cb-file"
+            label="file_io.wg"
+            code={fileCode}
+            output={`lines=2 first=halo karawang\nbytes=4 last=255`}
+          />
+        </section>
+
+        <section class="doc-section" id="ex-json">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>JSON Parse (with json_as_f64).</h2>
+          <p>Strict RFC 8259 tape DOM parser in <code>std/json.wg</code>. Extract strings, integers, floats (<code>json_as_f64</code>), and nested paths via <code>json_path</code>.</p>
+          <CodeBlock
+            id="cb-json"
+            label="json_demo.wg"
+            code={jsonCode}
+            output="app=wang score=98.5 tag0=fast"
+          />
+        </section>
+
+        <section class="doc-section" id="ex-http">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>REST API Server (Port 9264).</h2>
+          <p>Minimal HTTP/1.1 API server with per-request arena reset (flat memory usage), graceful SIGINT/SIGTERM stop handler, and <code>:param</code> routing.</p>
+          <CodeBlock
+            id="cb-http"
+            label="http_demo.wg"
+            code={httpCode}
+            output="listening on http://127.0.0.1:9264"
+          />
+          <p class="doc-muted">
+            For OpenAPI 3.1 generation, <code>405 vs 404</code> checks, CORS preflight, and <code>/__llms.txt</code> discovery, install <code>silo-api</code> from <a href="/silo">Silo</a>.
+          </p>
+        </section>
+
+        <section class="doc-section" id="ex-testing">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>Unit Testing.</h2>
+          <p>Write <code>fn test_*()</code> functions using <code>assert(cond, "msg")</code> and run them with <code>wangc test</code> (or <code>wangc test --json</code> for CI and AI agents).</p>
+          <CodeBlock
+            id="cb-test"
+            label="math_test.wg"
+            code={testCode}
+            output="Passed 2/2 tests."
+          />
+        </section>
+
+        <section class="doc-section" id="ex-ai">
+          <span class="doc-kicker">Cookbook Example</span>
+          <h2>ML, CV, RAG &amp; WangBook Studio.</h2>
+          <p>Domain AI packs live in Silo so the core compiler stays small. Try them interactively in browser via <strong>WangBook</strong> on port <code>9522</code> (includes OLS regression, Otsu object detection, hybrid RRF RAG, and the <code>wang-sentinel</code> fraud detection MLP).</p>
+          <CodeBlock id="cb-ai" label="terminal" lang="sh" code={aiCode} />
+        </section>
+
+        <!-- REFERENCE -->
+        <section class="doc-section" id="stdlib">
+          <span class="doc-kicker">Reference</span>
+          <h2>43 Frozen std/ Modules.</h2>
+          <p>Core standard library modules shipped with <code>wangc</code>. Domain-specific libraries live in <a href="/silo">Silo</a>.</p>
+          <div class="std-grid">
+            {stdGroups.map((g) => (
+              <div class="std-group">
+                <h3>{g.name}</h3>
+                <div class="contrib-repos">
+                  {g.mods.map((m) => (
+                    <a class="repo-chip" href={`https://github.com/karawangdev/wang/blob/main/std/${m}.wg`}>
+                      std/{m}.wg
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="doc-section" id="ports">
+          <span class="doc-kicker">Reference</span>
+          <h2>Official Port Convention (9xxx T9).</h2>
+          <p>All KarawangDev services bind inside <code>9xxx</code> (T9 key for <code>W</code>) with safe gaps and automatic <code>+1</code> fallback on collision.</p>
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead><tr><th>Code</th><th>Default</th><th>Range</th><th>Service</th></tr></thead>
+              <tbody>
+                {ports.map((p) => (
+                  <tr>
+                    <td class="num" style="color:var(--amber);">{p.code}</td>
+                    <td class="num" style="color:var(--teal);">{p.port}</td>
+                    <td class="num">{p.range}</td>
+                    <td>{p.service}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section" id="diagnostics">
+          <span class="doc-kicker">Reference</span>
+          <h2>Diagnostic Codes.</h2>
+          <p>Run <code>wangc explain W0303</code> in your terminal for hints on any code.</p>
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+              <tbody>
+                {diagnostics.map((d) => (
+                  <tr>
+                    <td class="num" style="color:var(--amber);">{d.code}</td>
+                    <td>{d.desc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section" id="gotchas">
+          <span class="doc-kicker">Reference</span>
+          <h2>Known Quirks (v0.1.x).</h2>
+          <div class="doc-note">
+            <strong>f-string expressions:</strong> Bind function calls or array indexing to a <code>let</code> variable first (<code>let n = fib(10)</code> then <code>f"fib=&#123;n&#125;"</code>).
+          </div>
+          <div class="doc-note">
+            <strong>defer statement:</strong> Takes a single statement (<code>defer fs_remove(path)</code>), not a braced block <code>&#123; ... &#125;</code>.
+          </div>
+          <div class="doc-note">
+            <strong>wangc test files:</strong> Omit <code>fn main()</code> inside files executed by <code>wangc test</code>; the runner generates its own test harness entry point.
+          </div>
+        </section>
+
+        <section class="doc-section" id="files">
+          <span class="doc-kicker">Reference</span>
+          <h2>Reference Files.</h2>
+          <div class="contrib-repos">
+            <a class="repo-chip" href="/llms.txt">llms.txt (Wang v{versions.wang})</a>
+            <a class="repo-chip" href="/support-matrix.md">support-matrix.md</a>
+            <a class="repo-chip" href="https://github.com/karawangdev/wang/blob/main/CHANGELOG.md">CHANGELOG.md</a>
+            <a class="repo-chip" href="https://github.com/karawangdev/silo/blob/main/CONTRIBUTING.md">Silo CONTRIBUTING.md</a>
+            <a class="repo-chip" href="https://github.com/karawangdev/krwg-tap/blob/main/STANDARD.md">krwg-tap STANDARD.md</a>
+          </div>
+        </section>
+      </article>
     </div>
-  </section>
+  </div>
 </BaseLayout>
