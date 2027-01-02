@@ -39,13 +39,13 @@
     "name": "silo-cv",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-cv/lib.wg",
-    "version": "0.6.0",
-    "tag": "v0.6.0",
+    "version": "0.7.0",
+    "tag": "v0.7.0",
     "lang": "wg",
     "category": "ai",
     "license": "MIT",
     "author": "karawangdev",
-    "desc": "Zero-dep pure-Wang Computer Vision library: PGM/PPM codec, Otsu, Sobel edges, blur, morphology, integral image, connected components, template matching"
+    "desc": "Zero-dep pure-Wang Computer Vision library: PGM/PPM/BMP24, HSV, Otsu, Sobel, Canny-lite, drawing, morphology, integral image, connected bboxes, template matching"
   },
   {
     "name": "silo-db",
@@ -99,13 +99,13 @@
     "name": "silo-ml",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-ml/lib.wg",
-    "version": "0.6.0",
-    "tag": "v0.6.0",
+    "version": "0.7.0",
+    "tag": "v0.7.0",
     "lang": "wg",
     "category": "ai",
     "license": "MIT",
     "author": "karawangdev",
-    "desc": "Zero-dep pure-Wang ML library: matmul, activations, softmax, losses, OLS regression, KNN, K-Means, metrics, and logistic SGD"
+    "desc": "Zero-dep pure-Wang ML library: matmul, activations, softmax, losses, OLS regression, KNN, K-Means, autograd tape, Q8 quantization, and SGD"
   },
   {
     "name": "silo-oauth",
