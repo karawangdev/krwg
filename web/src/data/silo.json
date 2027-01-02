@@ -288,6 +288,18 @@
     "desc": "AI-friendly zero-dep TUI pack: ASCII boxes, NO_COLOR badges, dividers, checklists, and percentage meters"
   },
   {
+    "name": "silo-ui",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-ui/lib.wg",
+    "version": "0.10.0",
+    "tag": "v0.10.0",
+    "lang": "wg",
+    "category": "web",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang UI runtime for .wg/.wgx: XSS-safe HTML builders, SVG scatter charts, metrics, cards, and AI /__llms.txt helper"
+  },
+  {
     "name": "silo-validate",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-validate/lib.wg",
