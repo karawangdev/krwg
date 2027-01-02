@@ -60,6 +60,42 @@
     "desc": "AI-friendly zero-dep IoT & Kara companion pack: MQTT +/# matcher, Modbus RTU CRC-16, hysteresis, moving average, clamp"
   },
   {
+    "name": "silo-metrics",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-metrics/lib.wg",
+    "version": "0.5.0",
+    "tag": "v0.5.0",
+    "lang": "wg",
+    "category": "dev",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep Prometheus text exposition v0.0.4 formatter (counters, gauges, histograms, escaped labels)"
+  },
+  {
+    "name": "silo-oauth",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-oauth/lib.wg",
+    "version": "0.5.0",
+    "tag": "v0.5.0",
+    "lang": "wg",
+    "category": "web",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep OAuth 2.0 + PKCE helpers (auth URL, token form, RFC 3986 encoding, constant-time state)"
+  },
+  {
+    "name": "silo-openapi",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-openapi/lib.wg",
+    "version": "0.5.0",
+    "tag": "v0.5.0",
+    "lang": "wg",
+    "category": "web",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "AI-friendly zero-dep OpenAPI 3.1 JSON spec builder (info, servers, paths, operations, responses)"
+  },
+  {
     "name": "silo-ops",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-ops/lib.wg",
