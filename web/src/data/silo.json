@@ -12,6 +12,18 @@
     "desc": "AI-friendly zero-dep LLM pack: OpenAI/Ollama & Gemini payloads, prompt templates, integer token/cost math, JSON text extract"
   },
   {
+    "name": "silo-api",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-api/lib.wg",
+    "version": "0.11.0",
+    "tag": "v0.11.0",
+    "lang": "wg",
+    "category": "web",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep FastAPI/Express-style router, :param extractor, OpenAPI 3.1 & /__llms.txt generator, and HTTP/1.1 response helpers (port 9264 WANG)"
+  },
+  {
     "name": "silo-cli",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-cli/lib.wg",
