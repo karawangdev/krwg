@@ -36,6 +36,18 @@
     "desc": "AI-friendly zero-dep 5-field cron validator and matcher (*, */step, ranges, comma lists, next minute)"
   },
   {
+    "name": "silo-cv",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-cv/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang Computer Vision library: PGM/PPM codec, Otsu, Sobel edges, blur, morphology, integral image, connected components, template matching"
+  },
+  {
     "name": "silo-db",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-db/lib.wg",
@@ -46,6 +58,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep DB pack: parameterized SQL builders, safe identifiers, pagination math, WAL & migration SQL helpers"
+  },
+  {
+    "name": "silo-i18n",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-i18n/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "text",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep i18n message catalog with fallback locale lookup, {{key}} interpolation, and plural selection"
   },
   {
     "name": "silo-iot",
@@ -70,6 +94,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep Prometheus text exposition v0.0.4 formatter (counters, gauges, histograms, escaped labels)"
+  },
+  {
+    "name": "silo-ml",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-ml/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang ML library: matmul, activations, softmax, losses, OLS regression, KNN, K-Means, metrics, and logistic SGD"
   },
   {
     "name": "silo-oauth",
@@ -108,6 +144,30 @@
     "desc": "AI-friendly zero-dep ops pack: systemd/launchd generators, Discord/Telegram webhook JSON payloads, cron field matcher"
   },
   {
+    "name": "silo-pdf",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-pdf/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "util",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep minimal PDF 1.4 single-page generator with exact xref byte offsets (Helvetica text, lines, rects)"
+  },
+  {
+    "name": "silo-queue",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-queue/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "data",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep SQLite-ready job queue schema, parameterized SQL builders, state machine, and exponential backoff math"
+  },
+  {
     "name": "silo-s3",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-s3/lib.wg",
@@ -118,6 +178,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep S3/R2 SigV4 pack: URI encoder, canonical request, string-to-sign, and Authorization header builders"
+  },
+  {
+    "name": "silo-sse",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-sse/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "web",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep Server-Sent Events (SSE) encoder and streaming block parser for AI tokens and live web updates"
   },
   {
     "name": "silo-svg",
@@ -142,6 +214,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep text pack: slugify, snake_case, camelCase, multiline indent, word wrap"
+  },
+  {
+    "name": "silo-tui-chart",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-tui-chart/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "cli",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep terminal sparklines (ASCII & UTF-8 blocks) and aligned horizontal bar charts"
   },
   {
     "name": "silo-tui",
@@ -190,6 +274,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep webhook pack: constant-time compare, GitHub/Stripe/Slack signature parsers, replay skew check"
+  },
+  {
+    "name": "silo-ws",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-ws/lib.wg",
+    "version": "0.6.0",
+    "tag": "v0.6.0",
+    "lang": "wg",
+    "category": "net",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep RFC 6455 WebSocket handshake response builder and frame encoder/decoder with masking"
   },
   {
     "name": "wgpu",
