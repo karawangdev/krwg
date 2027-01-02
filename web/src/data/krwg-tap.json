@@ -226,12 +226,12 @@
     "lang": "wg",
     "kind": "tool",
     "category": "dev",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "license": "MIT",
     "author": "karawangdev",
-    "desc": "WangScript (.wgx -> .wg) TSX-style Web UI DSL transpiler",
+    "desc": "WangScript (.wgx -> .wg) TSX-style Web UI DSL transpiler + WangBook v3.1",
     "homepage": "https://github.com/karawangdev/wgx",
-    "ai_hint": "Compile TSX-style .wgx UI templates into pure Wang (.wg) code"
+    "ai_hint": "Compile TSX-style .wgx UI templates into pure Wang (.wg) code; includes WangBook v3.1 studio"
   },
   {
     "name": "whex",

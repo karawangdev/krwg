@@ -135,13 +135,13 @@
     "name": "silo-ml",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-ml/lib.wg",
-    "version": "0.8.0",
-    "tag": "v0.8.0",
+    "version": "0.12.0",
+    "tag": "v0.12.0",
     "lang": "wg",
     "category": "ai",
     "license": "MIT",
     "author": "karawangdev",
-    "desc": "Zero-dep pure-Wang ML: matmul, OLS/KNN/K-Means, autograd tape, Adam, 2-layer XOR MLP backprop, Conv2D/MaxPool2D, and Q8 quantization"
+    "desc": "Zero-dep pure-Wang ML: matmul, LogReg/MLP/OLS/KNN/K-Means, leak-free scaler, ROC-AUC/PR-AUC/Brier/PSI drift, autograd, Adam, Conv2D, Q8"
   },
   {
     "name": "silo-oauth",
@@ -202,6 +202,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "Zero-dep SQLite-ready job queue schema, parameterized SQL builders, state machine, and exponential backoff math"
+  },
+  {
+    "name": "silo-rag",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-rag/lib.wg",
+    "version": "0.1.0",
+    "tag": "v0.1.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep local RAG: chunker, hashed embeddings, Q16 vector store, lexical + RRF hybrid search, grounded prompt builder"
   },
   {
     "name": "silo-s3",
