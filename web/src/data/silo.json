@@ -96,6 +96,18 @@
     "desc": "AI-friendly zero-dep IoT & Kara companion pack: MQTT +/# matcher, Modbus RTU CRC-16, hysteresis, moving average, clamp"
   },
   {
+    "name": "silo-llm-lite",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-llm-lite/lib.wg",
+    "version": "0.9.0",
+    "tag": "v0.9.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang tiny Transformer blocks: RMSNorm, RoPE, causal KV-cache attention, SwiGLU FFN, top-k/temperature sampler"
+  },
+  {
     "name": "silo-metrics",
     "repo": "https://github.com/karawangdev/silo",
     "entry": "packs/silo-metrics/lib.wg",
@@ -238,6 +250,18 @@
     "license": "MIT",
     "author": "karawangdev",
     "desc": "AI-friendly zero-dep text pack: slugify, snake_case, camelCase, multiline indent, word wrap"
+  },
+  {
+    "name": "silo-tokenizer",
+    "repo": "https://github.com/karawangdev/silo",
+    "entry": "packs/silo-tokenizer/lib.wg",
+    "version": "0.9.0",
+    "tag": "v0.9.0",
+    "lang": "wg",
+    "category": "ai",
+    "license": "MIT",
+    "author": "karawangdev",
+    "desc": "Zero-dep pure-Wang tokenizer: lossless byte codec, word vocab encode/decode, and BPE merge rules"
   },
   {
     "name": "silo-tui-chart",
